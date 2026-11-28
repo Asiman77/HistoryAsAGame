@@ -5,9 +5,11 @@
 import type { HistoricalDate, Locale } from "@/domain/schema";
 import type { ConflictSimulationData } from "@/features/conflicts/model";
 import { formatDate } from "@/lib/dates";
+import { t } from "@/lib/i18n";
+import { haversineKm } from "./choreography";
 import { adapterContext, engineFields, shellDateNote, shellSource, shellTerms, shortPlace } from "./stepAdapter";
 import { deriveTemplate } from "./templates";
-import type { ShellStep } from "./types";
+import type { ShellData, ShellSettlement, ShellStep } from "./types";
 
 /** "27.09"; the year alone when the source gives no day. */
 export const dayMonth = (d: HistoricalDate) =>
@@ -38,6 +40,33 @@ export function conflictSteps(sim: ConflictSimulationData, locale: Locale): Shel
       more: { date: shellDateNote(day.date, c), primary: null, terms: shellTerms([summary], c), world: [] },
       age: null,
       portrait: null,
+      war: { conflictId: sim.conflict.id, order: index },
     };
   });
+}
+
+/**
+ * Settlements of the war for the liberation template: those with a coordinate,
+ * at the day that first named them, with their place in that day's wave
+ * (distance from the day's place, nearest first). Districts are big dots.
+ */
+export function conflictLiberation(sim: ConflictSimulationData, locale: Locale): NonNullable<ShellData["liberation"]> {
+  const located = sim.settlements.filter((s) => s.lat !== undefined && s.lng !== undefined && sim.liberatedAt[s.id] !== undefined);
+  const settlements: ShellSettlement[] = [];
+  for (const [i, step] of sim.steps.entries()) {
+    const day = located.filter((s) => sim.liberatedAt[s.id] === i);
+    const from: [number, number] = [step.location.lng, step.location.lat];
+    const km = day.map((s) => haversineKm(from, [s.lng!, s.lat!]));
+    const far = Math.max(0, ...km);
+    for (const [j, s] of day.entries())
+      settlements.push({
+        id: s.id,
+        name: t(s.name, locale),
+        center: [s.lng!, s.lat!],
+        at: i,
+        big: s.kind === "city" || s.kind === "town" || s.kind === "district",
+        wave: far > 0 ? km[j]! / far : 0,
+      });
+  }
+  return { conflictId: sim.conflict.id, settlements };
 }

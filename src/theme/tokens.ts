@@ -51,6 +51,8 @@ export const STATIC_TOKENS = {
   "map-parchment-edge": "#6E4A2A",
   "map-water": "#7FA3A1",
   "map-ink": "#3A2414",
+  "map-occupied": "#3A4654",
+  "map-occupied-edge": "#06111D",
   "flag-blue": "#00B5E2",
   "flag-red": "#EF3340",
   "flag-green": "#509E2F",

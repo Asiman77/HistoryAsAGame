@@ -229,6 +229,20 @@
   white-space: nowrap;
   text-shadow: 0 0 4px var(--map-parchment-center), 0 0 8px var(--map-parchment-center);
 }
+/* Liberation template: names of the day's settlements, fading in with their dot. */
+.gl-liberation-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow: 0 0 3px var(--bg-base), 0 0 7px var(--bg-base);
+  opacity: 0;
+  animation: gl-lib-in 500ms ease forwards;
+}
+@keyframes gl-lib-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gl-liberation-label { animation: none; opacity: 1; } }
+
 .gl-campaign {
   font-size: 12px;
   color: var(--map-ink);

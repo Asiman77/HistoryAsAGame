@@ -10,7 +10,7 @@ import type { Claim, CurriculumGrade, CurriculumTopic, Locale, QuizQuestion as D
 import { buildConflictSimulation } from "@/features/conflicts/model";
 import { buildDeck, type QuizQuestion } from "@/features/final/quiz";
 import { buildJourney } from "@/features/simulation/model";
-import { conflictSteps } from "@/features/simulation-shell/conflictAdapter";
+import { conflictLiberation, conflictSteps } from "@/features/simulation-shell/conflictAdapter";
 import { personSteps } from "@/features/simulation-shell/personAdapter";
 import { stateSteps } from "@/features/simulation-shell/stateAdapter";
 import { adapterContext, landOutline, shellFrame, shortPlace } from "@/features/simulation-shell/stepAdapter";
@@ -33,6 +33,8 @@ interface OwnerSteps {
   owner: StepOwner;
   steps: Map<string, { shell: ShellStep; raw: RawStep }>;
   themes: ThemeMap;
+  /** A war's settlements for the liberation template. */
+  liberation?: ShellData["liberation"];
 }
 
 const EMPTY_POLITICAL = { polities: [], rulers: [], reigns: [] };
@@ -72,7 +74,7 @@ async function ownerSteps(repo: HistoryRepository, type: OwnerType, id: string, 
   const [conflict, days, extras] = await Promise.all([repo.getConflict(id), repo.getConflictDays(id), repo.getConflictExtras(id)]);
   if (!conflict || !days.length) return null;
   const sim = buildConflictSimulation(conflict, days, { eras, places, snapshots, polityColors, glossary, registry, political: EMPTY_POLITICAL, themes, ...extras });
-  return pack(conflict.name, conflictSteps(sim, locale), sim.steps.map((s) => s.day), sim.themes);
+  return { ...pack(conflict.name, conflictSteps(sim, locale), sim.steps.map((s) => s.day), sim.themes), liberation: conflictLiberation(sim, locale) };
 }
 
 export interface TopicLabels {
@@ -157,6 +159,12 @@ export async function buildTopic(
     ...frame,
     places: [...shellPlaces.values()],
     land: landOutline(),
+    // The war of the topic's war days (one war per topic in the data; a second one would keep its days plain places).
+    ...(() => {
+      const war = picked.find((p) => p.owner.type === "conflict");
+      const liberation = war ? loaded.get(`conflict:${war.owner.id}`)?.liberation : undefined;
+      return liberation ? { liberation } : {};
+    })(),
   };
 
   const tr = c.tr;

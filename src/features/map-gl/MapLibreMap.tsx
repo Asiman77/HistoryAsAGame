@@ -11,6 +11,7 @@ import { withBasePath } from "@/lib/basePath";
 import { MAP_PALETTES } from "@/theme/mapPalettes";
 import { behaviourOf } from "@/features/simulation-shell/templates";
 import { FocusLayers, type FocusTarget } from "./focus";
+import { LiberationLayers } from "./liberation";
 import { ShellMarkers } from "./markers";
 import { applyVariant, buildShellStyle } from "./style";
 import { TerritoryLayers } from "./territories";
@@ -59,6 +60,8 @@ interface Live {
   lib: MapLib;
   terr: TerritoryLayers;
   focus: FocusLayers;
+  /** Settlements of the war the steps tell (liberation template); null when there is none. */
+  liberation: LiberationLayers | null;
   /** The focus of the shown step has its geometry loaded. */
   focusReady: Promise<void>;
   markers: ShellMarkers;
@@ -124,8 +127,9 @@ export function MapLibreMap({ data, locale, padding, lite, reduced, onReady, onF
           const terr = new TerritoryLayers(m, lib, locale, palette, "trails", (id) => callbacks.current.onPolity(id));
           terr.setInstant(lite || reduced);
           const focus = new FocusLayers(m, lib, palette, "trails");
+          const liberation = data.liberation?.settlements.length ? new LiberationLayers(m, lib, data.liberation.settlements, "trails") : null;
           const markers = new ShellMarkers(m, lib, data.landmarks, data.places, (id) => callbacks.current.onPlace(id));
-          live.current = { map: m, lib, terr, focus, focusReady: Promise.resolve(), markers, variant: first.mapVariant, index: -1 };
+          live.current = { map: m, lib, terr, focus, liberation, focusReady: Promise.resolve(), markers, variant: first.mapVariant, index: -1 };
           // Padding given before the map existed (desktop panel, phone sheet) applies now.
           m.setPadding(pad.current);
           m.getContainer().dataset.ready = "true";
@@ -195,6 +199,8 @@ export function MapLibreMap({ data, locale, padding, lite, reduced, onReady, onF
           focusOf(prev) && prev?.capital ? prev.capital.center : null,
           focusOf(s) ? (s.campaigns ?? []) : [],
         );
+        // Liberation steps: earlier days green, the day's own settlements grey until showLiberation.
+        l.liberation?.set(s.war && s.war.conflictId === data.liberation?.conflictId && behaviourOf(s.template) === "liberation" ? s.war.order : null);
         l.terr.prefetch(data.steps[i + 1]?.snapshotId ?? null);
         l.markers.update(i, s.year, s.center, s.placeName, s.snapshotId ? (data.capitals[s.snapshotId] ?? []) : [], s.placeId);
       },
@@ -225,6 +231,11 @@ export function MapLibreMap({ data, locale, padding, lite, reduced, onReady, onF
         const l = live.current;
         if (!l || l.index !== i) return Promise.resolve();
         return l.focusReady.then(() => (live.current?.index === i ? l.focus.reveal(duration, signal) : undefined));
+      },
+      showLiberation(i, duration, signal) {
+        const l = live.current;
+        if (!l?.liberation || l.index !== i) return Promise.resolve();
+        return l.liberation.reveal(duration, signal);
       },
       drawRoute(i, duration, signal) {
         const l = live.current;

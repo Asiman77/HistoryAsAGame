@@ -6,6 +6,7 @@ import {
   PANEL_OUT_MS,
   ROUTE_MAX_MS,
   ROUTE_MIN_MS,
+  LIBERATION_MS,
   TERRITORY_MS,
   haversineKm,
   planTransition,
@@ -75,6 +76,7 @@ describe("templates", () => {
   it("plays unbuilt templates as a place for now", () => {
     expect(behaviourOf("journey")).toBe("journey");
     expect(behaviourOf("territory")).toBe("territory");
+    expect(behaviourOf("liberation")).toBe("liberation");
     expect(behaviourOf("battle")).toBe("location");
     expect(behaviourOf("treaty")).toBe("location");
   });
@@ -141,6 +143,18 @@ describe("territory steps (§6.5)", () => {
     expect(plan.doneAt).toBeGreaterThanOrEqual(plan.territory!.at + TERRITORY_MS);
     expect(planTransition(step(0, A), to, { reduced: true }).territory).toEqual({ at: 0, duration: 0 });
     expect(planTransition(step(0, A), step(1, FAR), { reduced: false }).territory).toBeNull();
+  });
+});
+
+describe("liberation steps (§5.2, §6.6)", () => {
+  it("start the wave when the camera arrives, jump with reduced motion, and only for war days", () => {
+    const to = step(1, B, { template: "liberation" });
+    const plan = planTransition(step(0, A), to, { reduced: false });
+    expect(plan.liberation).toEqual({ at: CAMERA_AT_MS + plan.camera.duration, duration: LIBERATION_MS });
+    expect(plan.doneAt).toBeGreaterThanOrEqual(plan.liberation!.at + LIBERATION_MS);
+    expect(plan.territory).toBeNull();
+    expect(planTransition(step(0, A), to, { reduced: true }).liberation).toEqual({ at: 0, duration: 0 });
+    expect(planTransition(step(0, A), step(1, B, { template: "territory" }), { reduced: false }).liberation).toBeNull();
   });
 });
 
@@ -226,6 +240,23 @@ describe("runTransition", () => {
     void runTransition(plan, to, plain.a, new AbortController().signal).then(() => (done = true));
     await vi.advanceTimersByTimeAsync(plan.doneAt);
     expect(done).toBe(true);
+  });
+
+  it("asks the map for the liberation wave on arrival, and completes it at once when aborted", async () => {
+    const { log, a } = actors();
+    a.map.showLiberation = (i, d) => {
+      log.push(`liberation:${i}:${d}`);
+      return Promise.resolve();
+    };
+    const to = step(1, B, { template: "liberation" });
+    const plan = planTransition(step(0, A), to, { reduced: false });
+    const ctrl = new AbortController();
+    void runTransition(plan, to, a, ctrl.signal);
+    await vi.advanceTimersByTimeAsync(plan.camera.at + 10);
+    expect(log.some((l) => l.startsWith("liberation:"))).toBe(false);
+    ctrl.abort();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(log).toContain("liberation:1:0");
   });
 
   it("skips: an abort finishes running moves and starts the rest at once", async () => {

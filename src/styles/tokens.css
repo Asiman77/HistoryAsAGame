@@ -51,6 +51,9 @@
   --map-parchment-edge: #6E4A2A;
   --map-water: #7FA3A1;
   --map-ink: #3A2414;
+  /* müharibə günü: hələ işğal altında olan məntəqə (WarDay artboard) */
+  --map-occupied: #3A4654;
+  --map-occupied-edge: #06111D;
   /* bayraq */
   --flag-blue: #00B5E2;
   --flag-red: #EF3340;

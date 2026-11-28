@@ -156,6 +156,28 @@ export interface ShellStep {
   facts?: { key: string; label: string; value: string }[];
   /** Dated items inside the stage. */
   events?: { date: string; text: string }[];
+  /** A day of a war (liberation template, day counter, day panel). */
+  war?: ShellWarDay;
+}
+
+/** What a day of a war adds to a step. */
+export interface ShellWarDay {
+  conflictId: string;
+  /** Position of the day in its war: settlements announced on it carry the same number (ShellSettlement.at). */
+  order: number;
+}
+
+/** Liberation template: a settlement named as liberated in the official statements of a war. */
+export interface ShellSettlement {
+  id: string;
+  name: string;
+  center: LngLat;
+  /** Order of the war day that first announced it (ShellWarDay.order). */
+  at: number;
+  /** City, town or district: a larger dot. */
+  big: boolean;
+  /** Place in that day's wave: 0 nearest the day's place, 1 farthest. */
+  wave: number;
 }
 
 export interface ShellCampaign {
@@ -234,6 +256,8 @@ export interface ShellData {
   political: PanelPolitical;
   /** The snapshots the steps use, with their polities' names, capitals and overlords. */
   snapshots: { id: string; polities: { id: string; name: string; capitalId?: string; vassalOf?: string }[] }[];
+  /** Liberated settlements of the war the steps tell (liberation template), grey until their day, then green. */
+  liberation?: { conflictId: string; settlements: ShellSettlement[] };
   /** Dynasty strip (state simulations): reigns of the state's polities over the years of the steps, on a true year scale. */
   dynasty?: { from: number; to: number; reigns: ShellReign[] };
 }
@@ -260,4 +284,9 @@ export interface MapController {
    * marker flies to its new place, campaign arrows appear. Optional: the SVG fallback has no borders.
    */
   showTerritory?(index: number, duration: number, signal: AbortSignal): Promise<void>;
+  /**
+   * Liberation template (§5.2): the settlements of the day turn from grey to green in a wave
+   * spreading from the day's place, each with an expanding ring and its name. Optional like borders.
+   */
+  showLiberation?(index: number, duration: number, signal: AbortSignal): Promise<void>;
 }

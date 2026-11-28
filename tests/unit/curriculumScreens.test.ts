@@ -55,6 +55,13 @@ describe("curriculum of the textbooks (data/)", () => {
     expect(sim.shell.steps.every((s) => s.template === "liberation")).toBe(true);
     // All days are in 2020: the timeline names the day, not the year.
     expect(sim.shell.steps[0]!.timeLabel).toBe("27.09");
+    // Liberation template: the war's located settlements, each at the day that first named it.
+    const { liberation } = sim.shell;
+    expect(liberation?.conflictId).toBe("karabakh-war-2020");
+    expect(liberation!.settlements.length).toBeGreaterThan(200);
+    expect(liberation!.settlements.every((s) => s.wave >= 0 && s.wave <= 1)).toBe(true);
+    const shusha = sim.shell.steps.find((s) => s.id === "2020-11-08")!;
+    expect(liberation!.settlements.filter((s) => s.at === shusha.war!.order).map((s) => s.name)).toEqual(["Şuşa"]);
   });
 
   it("a topic can follow Nadir's battle with the state it built", async () => {
