@@ -103,6 +103,8 @@ export interface ShellStep {
   kind: string;
   /** Short label under the timeline node and in the step buttons. */
   nodeLabel: string;
+  /** Date on the timeline node instead of the year, when the steps share one (war days: "27.09"). */
+  timeLabel?: string;
   template: Template;
   mood: Mood;
   themeId: string;

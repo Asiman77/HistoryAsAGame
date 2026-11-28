@@ -53,6 +53,8 @@ describe("curriculum of the textbooks (data/)", () => {
     expect(sim.shell.steps[0]!.id).toBe("2020-09-27");
     expect(sim.shell.steps.map((s) => s.id)).toContain("2020-11-08");
     expect(sim.shell.steps.every((s) => s.template === "liberation")).toBe(true);
+    // All days are in 2020: the timeline names the day, not the year.
+    expect(sim.shell.steps[0]!.timeLabel).toBe("27.09");
   });
 
   it("a topic can follow Nadir's battle with the state it built", async () => {

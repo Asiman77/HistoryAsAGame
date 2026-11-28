@@ -76,7 +76,7 @@ export function ShellTimeline({
                       )}
                     />
                   </span>
-                  <span className={cx("text-13 tabular-nums", isCurrent ? "font-semibold text-fg" : "text-fg-secondary")}>{s.year}</span>
+                  <span className={cx("text-13 tabular-nums", isCurrent ? "font-semibold text-fg" : "text-fg-secondary")}>{s.timeLabel ?? s.year}</span>
                   <span className={cx("line-clamp-1 text-12", isCurrent ? "font-semibold text-accent" : "text-fg-muted group-hover:text-fg-secondary")}>{s.nodeLabel}</span>
                   <span className="sr-only"> · {s.title}</span>
                 </button>
