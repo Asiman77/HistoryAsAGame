@@ -73,6 +73,7 @@ export function SimulationShell({ data }: { data: ShellData }) {
   const legendsParam = params.get("legends");
   const legends = legendsParam === "0" ? false : legendsParam === "1" ? true : settings.showLegends;
   const hasLegends = data.steps.some((s) => s.claimType === "legend");
+  const stepParam = data.stepParam ?? "step";
   const visible = useMemo(() => (legends ? data.steps : data.steps.filter((s) => s.claimType !== "legend")), [data.steps, legends]);
 
   const { index, contentIndex, leaving, started, counterIndex, stagger, readyKey, playing, panelOpen, sheet, announcement, set } = useSimulationStore();
@@ -107,10 +108,10 @@ export function SimulationShell({ data }: { data: ShellData }) {
   };
   const place = placeId ? (data.landmarks.find((l) => l.id === placeId) ?? null) : null;
 
-  // First step: ?step= (a shared link), else where the viewer left off ("Davam et · 7/14"), else the beginning.
+  // First step: ?step= (?day= for a war; a shared link), else where the viewer left off ("Davam et · 7/14"), else the beginning.
   // The shell renders in the browser only (useSearchParams), so saved progress can be read here.
   const initial = useMemo(() => {
-    const requested = data.steps.find((s) => s.id === params.get("step"));
+    const requested = data.steps.find((s) => s.id === params.get(stepParam));
     if (requested) return requested.index;
     const saved = progressStore.get().persons[data.key];
     if (saved && !saved.completed && saved.index > 0 && data.steps[saved.index]) return saved.index;
@@ -168,7 +169,7 @@ export function SimulationShell({ data }: { data: ShellData }) {
     void runTransition(plan, to, actors, ctrl.signal).then(() => {
       if (!ctrl.signal.aborted) set({ readyKey: to.id });
     });
-    writeQuery({ step: to.id });
+    writeQuery({ [stepParam]: to.id });
     if (to.stampId) stampPlaces([to.stampId], to.owner?.id ?? data.key);
     const stepOwner = ownerOfStep(to);
     if (stepOwner) track({ type: "step_viewed", ...stepOwner, stepKey: to.owner?.stepKey ?? to.id });
@@ -266,7 +267,7 @@ export function SimulationShell({ data }: { data: ShellData }) {
       onPick={(i) => pick(shown.id, i)}
       legends={legends}
       onPlace={setPlaceId}
-      onFollow={(href) => pushReturn({ href: `${pathOf(pathname)}?step=${shown.id}`, label: `${data.title} · ${shown.title}`, target: pathOf(href) })}
+      onFollow={(href) => pushReturn({ href: `${pathOf(pathname)}?${stepParam}=${shown.id}`, label: `${data.title} · ${shown.title}`, target: pathOf(href) })}
       compact={!desktop}
     />
   ) : null;

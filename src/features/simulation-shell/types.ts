@@ -221,6 +221,8 @@ export interface ShellData {
   back: { href: string; label: string };
   /** Link shown after the last step (final screen). */
   final: { href: string; label: string } | null;
+  /** Query parameter of the step in the address: "step" (default), "day" for the days of a war (?day=2020-10-20). */
+  stepParam?: string;
   steps: ShellStep[];
   places: ShellPlace[];
   /** Projected land outline for the schematic map (src/features/simulation-shell/map/projection.ts). */
