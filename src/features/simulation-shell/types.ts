@@ -160,11 +160,30 @@ export interface ShellStep {
   war?: ShellWarDay;
 }
 
-/** What a day of a war adds to a step. */
+/** What a day of a war adds to a step (§6.6: day counter, day panel). */
 export interface ShellWarDay {
   conflictId: string;
   /** Position of the day in its war: settlements announced on it carry the same number (ShellSettlement.at). */
   order: number;
+  kind: "operation" | "liberation" | "memorial" | "statement" | "epilogue";
+  /** "Müharibənin N-ci günü"; null after the war (statement, epilogue). */
+  dayNumber: number | null;
+  /** Day counter (WarDay artboard): "Müharibənin" · "24-cü günü" · "20 oktyabr 2020"; after the war the kind and the date. */
+  counter: { eyebrow: string; value: string; date: string };
+  /** The day the war's victory is commemorated (8 Noyabr, data/commemorations.json): its own scene. */
+  culmination: boolean;
+  /** Settlements named today, by district. */
+  liberated: { district: string; places: { name: string; kind: string | null; repeated: boolean; located: boolean }[] }[];
+  /** Named today for the first time. */
+  liberatedNew: number;
+  /** Named so far (each once), plus places announced only as a number. */
+  liberatedTotal: number;
+  /** "Bundan əlavə adları sadalanmadan: …" */
+  extra: string | null;
+  commanders: { id: string; name: string; position: string }[];
+  /** Heroes who fell on this day: only when an official source gives the date. */
+  fallen: { id: string; name: string; rank: string }[];
+  statement: { title: string; url: string } | null;
 }
 
 /** Liberation template: a settlement named as liberated in the official statements of a war. */

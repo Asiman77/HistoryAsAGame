@@ -8,6 +8,7 @@ import { loadPoliticalContext } from "@/data/political";
 import type { HistoryRepository } from "@/data/repository";
 import type { Claim, CurriculumGrade, CurriculumTopic, Locale, QuizQuestion as DataQuiz, TopicStepRef } from "@/domain/schema";
 import { buildConflictSimulation } from "@/features/conflicts/model";
+import { warCommemorations } from "@/features/conflicts/war";
 import { buildDeck, type QuizQuestion } from "@/features/final/quiz";
 import { buildJourney } from "@/features/simulation/model";
 import { conflictLiberation, conflictSteps } from "@/features/simulation-shell/conflictAdapter";
@@ -71,10 +72,12 @@ async function ownerSteps(repo: HistoryRepository, type: OwnerType, id: string, 
     const sim = buildStateSimulation(state, stages, { eras, places, snapshots, polityColors, worldEvents, glossary, registry, political: EMPTY_POLITICAL, themes });
     return pack(state.name, stateSteps(sim, locale), sim.steps.map((s) => s.stage), sim.themes);
   }
-  const [conflict, days, extras] = await Promise.all([repo.getConflict(id), repo.getConflictDays(id), repo.getConflictExtras(id)]);
+  const [conflict, days, extras, commemorations] = await Promise.all([repo.getConflict(id), repo.getConflictDays(id), repo.getConflictExtras(id), repo.listCommemorations()]);
   if (!conflict || !days.length) return null;
   const sim = buildConflictSimulation(conflict, days, { eras, places, snapshots, polityColors, glossary, registry, political: EMPTY_POLITICAL, themes, ...extras });
-  return { ...pack(conflict.name, conflictSteps(sim, locale), sim.steps.map((s) => s.day), sim.themes), liberation: conflictLiberation(sim, locale) };
+  // The war's Victory Day keeps its own scene inside a topic too.
+  const culminationId = warCommemorations(commemorations, id).victory?.ref?.stepId ?? null;
+  return { ...pack(conflict.name, conflictSteps(sim, locale, { culminationId }), sim.steps.map((s) => s.day), sim.themes), liberation: conflictLiberation(sim, locale) };
 }
 
 export interface TopicLabels {

@@ -350,6 +350,8 @@
     }
   },
   "war": {
+    "counterOf": "Müharibənin",
+    "counterDay": "{n} günü",
     "toFinal": "Zəfər və xatirə",
     "finalTitle": "Zəfər",
     "day": "Gün",
@@ -730,6 +732,31 @@
     "final": {
       "eyebrow": "Final",
       "title": "İrs və nəticə"
+    },
+    "warIntro": {
+      "back": "Girişə qayıt",
+      "skip": "Keç",
+      "start": "Günləri izlə",
+      "continue": "Davam et · {current}/{total}",
+      "day": "gün",
+      "source": "Mənbə",
+      "openDay": "Bu günə keç",
+      "heroes": "Şəhid qəhrəmanlarımız",
+      "allHeroes": "Bütün qəhrəmanlar ({n})",
+      "keyDays": "Müharibənin əsas günləri",
+      "soundOn": "Səsi aç",
+      "soundOff": "Səsi bağla"
+    },
+    "memorial": {
+      "kicker": "Əbədi xatirə",
+      "title": "Vətən Müharibəsi Qəhrəmanları",
+      "lead": "9 dekabr 2020-ci il sərəncamı ilə \"Vətən Müharibəsi Qəhrəmanı\" adı verilən hərbi qulluqçular. Fotolar və ətraflı məlumat yalnız rəsmi, icazəli mənbələrdən əlavə olunacaq.",
+      "fallen": "Şəhid qəhrəmanlar",
+      "living": "Qəhrəmanlar",
+      "posthumous": "ölümündən sonra",
+      "source": "Mənbə: Prezidentin 9 dekabr 2020-ci il sərəncamı (Report.az). Sonrakı sərəncamlarla verilən adlar hələ əlavə edilməyib.",
+      "sources": "Mənbələr",
+      "close": "Bağla"
     },
     "day": {
       "eyebrow": "Gün görünüşü"

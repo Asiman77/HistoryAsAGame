@@ -135,6 +135,36 @@ test("war section plays its own music: march, anthem on Şuşa, lament on memori
   await expect.poll(() => heard.has("lament")).toBe(true);
 });
 
+test("war intro: the flag opens, the title appears, a tap skips it; Victory Day, heroes and key days lead in", async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto("/az/doyusler/karabakh-war-2020/");
+  const intro = page.getByTestId("victory-intro");
+  await expect(intro).toHaveAttribute("data-phase", "play");
+  await page.getByTestId("intro-skip").click();
+  await expect(intro).toHaveAttribute("data-phase", "done");
+  await expect(page.getByRole("heading", { level: 1, name: "Şanlı Zəfər tariximiz" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "muasir-zefer");
+  const day = page.getByTestId("victory-day");
+  await expect(day.getByRole("heading", { level: 2, name: "Şuşa azad olundu" })).toBeVisible();
+  await expect(day).toContainText("Zəfər Günü");
+  await expect(day.getByRole("link", { name: /Bu günə keç/ })).toHaveAttribute("href", /\/az\/doyusler\/karabakh-war-2020\/gun\/\?day=2020-11-08$/);
+  await expect(page.getByRole("navigation", { name: "Müharibənin əsas günləri" }).getByRole("link")).toHaveCount(10);
+  await expect(page.getByTestId("intro-start")).toHaveAttribute("href", /\/gun\/\?day=2020-09-27$/);
+
+  await page.getByTestId("open-memorial").click();
+  const memorial = page.getByTestId("memorial");
+  await expect(memorial.getByRole("heading", { name: "Vətən Müharibəsi Qəhrəmanları" })).toBeVisible();
+  await expect(memorial.getByText("Mirzəyev Hikmət İzzət oğlu")).toBeVisible();
+  await expect(memorial.getByTestId("remembrance")).toContainText("Anım Günü");
+  await page.keyboard.press("Escape");
+  await expect(memorial).toHaveCount(0);
+
+  // Once per visit: coming back shows the intro's end at once.
+  await page.reload();
+  await expect(intro).toHaveAttribute("data-phase", "done");
+  expect(errors).toEqual([]);
+});
+
 test("war section: flag intro, day counter, liberated settlements, Şuşa and the memorial", async ({ page }) => {
   test.slow();
   const errors = collectErrors(page);

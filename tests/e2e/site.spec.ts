@@ -111,7 +111,7 @@ test("the curriculum opens the grade chosen last", async ({ page }) => {
 });
 
 test("skeleton screens name their subject from data and link to the page that serves it today", async ({ page }) => {
-  await page.goto("/az/doyusler/karabakh-war-2020/");
+  await page.goto("/az/doyusler/karabakh-war-2020/gun/");
   await expect(page.getByRole("heading", { level: 1, name: "Şanlı Zəfər tariximiz" })).toBeVisible();
   await page.getByRole("link", { name: /Hazırkı versiyada aç/ }).click();
   await expect(page).toHaveURL(/\/az\/conflicts\/karabakh-war-2020\/$/);
