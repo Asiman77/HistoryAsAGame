@@ -360,7 +360,8 @@ Funksionallıq və refaktorinq ayrı commit-lərdə. `ARCHITECTURE.md` yerinə f
 | 6 | Zaman şkalası | ✅ 2026-11-27 |
 | B2 | Backend: kurikulum | ✅ 2026-11-27, [ARCHITECTURE §24](ARCHITECTURE.md) |
 | 7 | Kurikulum | ✅ 2026-11-28 |
-| 8–15 | | gözləyir |
+| 8 | Dövlət simulyasiyası | ✅ 2026-11-28 |
+| 9–15 | | gözləyir |
 
 ### Mərhələ 1: dizayn sistemi
 
@@ -555,4 +556,28 @@ ADR-0020 kodu yalnız linkdən götürürdü. Plan §8 (`usePrefsStore`: sinif k
 - Dövlət addımının "bütün simulyasiya" keçidi hələ köhnə `/states/<id>/`-dir (`ROUTES`), mərhələ 8-də yeni ünvana keçəcək.
 - Addımın "Dərslik: 8-ci sinif, § 12" istinadı (backend `curriculum[]`) şəxsiyyət simulyasiyasında hələ göstərilmir: real kurikulum datası gələndə əlavə olunacaq.
 - e2e real data ilədir: 7-ci sinifdə mövzudan quizə və geri, 10-cu sinifdə şəxsiyyət və dövlət addımları bir mövzuda, 6-cı sinifdə "hazırlanır", zaman şkalasında 7-ci sinif filtri. Mövzu səhifələri axe siyahısındadır. Boş vəziyyət və nümunə unit testlərdə kurikulumsuz repository ilə yoxlanılır.
+
+### Mərhələ 8: dövlət simulyasiyası
+
+**Route:** `/dovletler/<slug>/` `SimulationShell`-dədir, `/dovletler/<slug>/final/` irs, quiz və hökmdarlarla. Köhnə `/states/<id>/` `?step=`-i saxlayaraq yönləndirir.
+`entityPath("state")` artıq `/dovletler/`-dir: kolleksiya, çarpaz keçidlər, hökmdar paneli, mövzu addımları ora aparır. Köhnə `StateSimulation` və `DynastyStrip` silindi.
+
+**Data** (`src/features/states/shell.ts`, `stateAdapter.ts`, build zamanı):
+- Addım: diqqət dövləti (`polityId`), paytaxt (`capitalId`, ilin adı ilə), faktlar (hökmdar `reigns.json`-dan, paytaxt, `keyFacts`), dəqiq hadisələr (`events`).
+- Yürüş oxları: mərhələnin keçid verdiyi şəxsiyyət addımının marşrutu, yalnız döyüş və yürüşdür: Əfşarlarda 7 mərhələdə (Təhmasibin xidmətinə yol, Mürçəxur, Bağavərd, Qəndəhar, Karnal, Dağıstan, Qars). Taxta çıxmaya və diplomatik görüşə gedən yol ox deyil.
+- Sülalə zolağı: `state.dynasty` dövlətlərinin hakimiyyətləri mərhələlərin illəri üzrə.
+
+**`territory` şablonu** (`src/features/map-gl/focus.ts`, xoreoqrafiyada kamera çatanda 1400 ms):
+- Mərhələnin dövləti öz data rəngi ilə dolur və konturlanır. Əvvəlki mərhələnin həmin dövlət sərhədi qırıq xətlə qalır (snapshot dəyişibsə).
+- Paytaxt markeri əvvəlki paytaxtdan yenisinə uçur. Yürüş oxları nöqtəli xətt, SDF ox ucu və HTML adla görünür.
+- SVG fallback-da sərhəd yoxdur, `showTerritory` isteğe bağlıdır. Reduced motion-da hamısı dərhal.
+
+**Ekran:** faktlar 2 sütunlu kartlardır (artboard), dəqiq hadisələr siyahıdır. Mərhələ zolağının üstündə "Sülalə" zolağı var (desktop).
+Final mətnləri dövlətə görədir ("Bu dövlətin tarixini yaxşı tanıyırsan"). `simulation_completed` dövlət üçün göndərilir.
+
+**Qərarlar:**
+- **"Vəziyyət" kartı yoxdur:** artboard-dakı "Genişlənmə" datada yoxdur. Xəritədən hesablamaq yanıldardı, çünki bir neçə mərhələ eyni snapshot-u paylaşır. Mərhələnin `mood`-u başlıqdadır ("Tənəzzül", "Qələbə"); ikon xəritələməsi tənəzzülü "Sürgün" adlandırırdı.
+- **"Ərazi"** yalnız `keyFacts.area` olanda çıxır (§6.5: "yalnız mənbədə varsa"). Xəritə sahəsi göstərilmir.
+- **Mobil:** sülalə zolağı yoxdur (bottom sheet), faktlar və hadisələr sheet-dədir.
+- 1740 (Turan) üçün xəritə 1739 snapshot-udur, Buxara və Xivə ayrı göstərilir. Bu, xəritə datasının hüdududur.
 

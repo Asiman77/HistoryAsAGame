@@ -294,14 +294,17 @@ Promptlar: `docs/portrait-prompts.md`.
 
 ## Dövlət simulyasiyası
 
-`/az/states/afshar/`: Əfşarlar dövləti 1722-dən 1796-ya qədər 15 mərhələdə. Səfəvi böhranı, Nadirin yüksəlişi, Muğan qurultayı,
+`/az/dovletler/afshar/` (köhnə `/az/states/afshar/` `?step=`-i saxlayaraq yönləndirir): Əfşarlar dövləti 1722-dən 1796-ya qədər 15 mərhələdə. Səfəvi böhranı, Nadirin yüksəlişi, Muğan qurultayı,
 yürüşlər, zirvə, parçalanma, Azərbaycan xanlıqlarının yaranması və Əfşarların sonu.
 
 - **`State`**: `{ id, polityId, name, years, description, legacy, image?, eraIds, dynasty?, sources }`. `dynasty` sülalə zolağına düşən dövlətləri sıralayır (Səfəvilər → Əfşarlar).
 - **`StateStep`**: `{ id, order, date, title, summary, mood, location, zoom?, territorySnapshotId?, capitalId?, polityId?, events[], keyFacts?, related[], sources[], quiz? }`.
   `keyFacts` (ərazi, əhali, ordu, iqtisadiyyat, din, dil) yalnız mənbəsi olanda yazılır, rəqəmlər diapazonla verilir.
-- **Xəritə:** dövlətin sərhədi qalın xətlə vurğulanır, snapshot-lar arasında sərhədlər crossfade ilə dəyişir, mərhələnin paytaxtı qızılı halə ilə göstərilir.
-- **Sülalə zolağı:** timeline-ın altında hökmdarlar real il şkalası üzrə çəkilir və cari il işarələnir. Zolaq `reigns.json`-dan qurulur.
+- **Xəritə (`territory` şablonu):** mərhələnin dövləti öz rəngi ilə dolur, əvvəlki mərhələnin sərhədi qırıq xətlə qalır. Paytaxt köçəndə marker yeni yerə uçur.
+  Yürüş oxları (nöqtəli, ucunda ox) mərhələnin keçid verdiyi şəxsiyyət addımlarının marşrutlarıdır (yalnız döyüş və yürüş).
+- **Faktlar:** hökmdar (`reigns.json`), paytaxt, `keyFacts`; mərhələnin növü onun `mood`-udur.
+- **Sülalə zolağı:** mərhələlərin üstündə hökmdarlar real il şkalası üzrə çəkilir, cari hökmdar və il işarələnir. Zolaq `reigns.json`-dan qurulur.
+- **Son:** `/az/dovletler/afshar/final/`: irs, mərhələlərdən quiz, hökmdarların simulyasiyaları.
 - **Keçidlər:** Nadir Şahın həyatındakı mərhələlər (Təhmasibin xidməti, Muğan, Karnal, ölüm) dövlət mərhələlərinə, dövlət mərhələləri isə geri Nadirə aparır.
 
 1747-dən sonrakı xəritələr üçün (1750, 1760, 1796) Azərbaycan regionları xanlıqlara bölündü. Köhnə snapshot-ların pozulmaması üçün
