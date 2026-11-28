@@ -14,8 +14,8 @@ export interface TemplateHints {
   warDay?: boolean;
 }
 
-/** Templates the choreography knows in phase 3; others fall back to `location` until their phase (§15). */
-export const IMPLEMENTED: readonly Template[] = ["location", "journey"];
+/** Templates the choreography knows (journey: phase 3, territory: phase 8); others fall back to `location` until their phase (§15). */
+export const IMPLEMENTED: readonly Template[] = ["location", "journey", "territory"];
 
 const isTemplate = (v: string | undefined): v is Template => !!v && (TEMPLATES as readonly string[]).includes(v);
 

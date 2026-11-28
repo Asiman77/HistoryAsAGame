@@ -144,6 +144,33 @@ export interface ShellStep {
    * simulation at this step, and the owner of the step's learning events.
    */
   owner?: ShellOwner;
+  /** Territory template: the polity the step is about, filled on the map; its previous extent stays dashed. */
+  focusPolityId?: string;
+  /** Capital of that polity in this step: its marker flies when the capital moves. */
+  capital?: { id: string; name: string; center: LngLat } | null;
+  /** Campaign arrows of the step (dotted, arrowhead at the end): the routes of the person steps it links to. */
+  campaigns?: ShellCampaign[];
+  /** Facts grid (state stages): only what the data gives (ruler, capital, status, key facts). */
+  facts?: { key: string; label: string; value: string }[];
+  /** Dated items inside the stage. */
+  events?: { date: string; text: string }[];
+}
+
+export interface ShellCampaign {
+  label: string;
+  route: LngLat[];
+}
+
+/** A reign on the dynasty strip under a state simulation. */
+export interface ShellReign {
+  rulerId: string;
+  name: string;
+  polityId: string;
+  color: string;
+  /** Text colour on `color` (light or dark, whichever contrasts more), chosen at build time. */
+  ink: string;
+  from: number;
+  to: number;
 }
 
 export interface ShellOwner {
@@ -203,6 +230,8 @@ export interface ShellData {
   political: PanelPolitical;
   /** The snapshots the steps use, with their polities' names, capitals and overlords. */
   snapshots: { id: string; polities: { id: string; name: string; capitalId?: string; vassalOf?: string }[] }[];
+  /** Dynasty strip (state simulations): reigns of the state's polities over the years of the steps, on a true year scale. */
+  dynasty?: { from: number; to: number; reigns: ShellReign[] };
 }
 
 export interface CameraView {
@@ -222,4 +251,9 @@ export interface MapController {
   flyTo(view: CameraView, duration: number, signal: AbortSignal): Promise<void>;
   /** Draws the route of a step with a marker riding it. `duration` 0 draws it at once; abort completes it. */
   drawRoute(index: number, duration: number, signal: AbortSignal): Promise<void>;
+  /**
+   * Territory template (§6.5): the focus polity fills in over its previous extent (dashed), the capital
+   * marker flies to its new place, campaign arrows appear. Optional: the SVG fallback has no borders.
+   */
+  showTerritory?(index: number, duration: number, signal: AbortSignal): Promise<void>;
 }

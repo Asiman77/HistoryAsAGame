@@ -9,6 +9,8 @@ import { easeInOutCubic, type MapPadding } from "@/features/simulation-shell/map
 import type { LngLat, MapController, ShellData } from "@/features/simulation-shell/types";
 import { withBasePath } from "@/lib/basePath";
 import { MAP_PALETTES } from "@/theme/mapPalettes";
+import { behaviourOf } from "@/features/simulation-shell/templates";
+import { FocusLayers, type FocusTarget } from "./focus";
 import { ShellMarkers } from "./markers";
 import { applyVariant, buildShellStyle } from "./style";
 import { TerritoryLayers } from "./territories";
@@ -56,6 +58,9 @@ interface Live {
   map: MlMap;
   lib: MapLib;
   terr: TerritoryLayers;
+  focus: FocusLayers;
+  /** The focus of the shown step has its geometry loaded. */
+  focusReady: Promise<void>;
   markers: ShellMarkers;
   variant: string;
   index: number;
@@ -118,8 +123,9 @@ export function MapLibreMap({ data, locale, padding, lite, reduced, onReady, onF
           m.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": 3.5, "line-gradient": progressGradient(0, palette.ink) } });
           const terr = new TerritoryLayers(m, lib, locale, palette, "trails", (id) => callbacks.current.onPolity(id));
           terr.setInstant(lite || reduced);
+          const focus = new FocusLayers(m, lib, palette, "trails");
           const markers = new ShellMarkers(m, lib, data.landmarks, data.places, (id) => callbacks.current.onPlace(id));
-          live.current = { map: m, lib, terr, markers, variant: first.mapVariant, index: -1 };
+          live.current = { map: m, lib, terr, focus, focusReady: Promise.resolve(), markers, variant: first.mapVariant, index: -1 };
           // Padding given before the map existed (desktop panel, phone sheet) applies now.
           m.setPadding(pad.current);
           m.getContainer().dataset.ready = "true";
@@ -174,9 +180,21 @@ export function MapLibreMap({ data, locale, padding, lite, reduced, onReady, onF
           l.variant = s.mapVariant;
           applyVariant(l.map, s.mapVariant);
           l.terr.setPalette(MAP_PALETTES[s.mapVariant]);
+          l.focus.setPalette(MAP_PALETTES[s.mapVariant]);
           l.map.setPaintProperty("trails", "line-color", MAP_PALETTES[s.mapVariant].ink);
         }
         void l.terr.show(s.snapshotId);
+        // Territory steps: the previous step's extent stays dashed until showTerritory fills the new one.
+        const focusOf = (x: typeof s | undefined): FocusTarget | null =>
+          x && x.focusPolityId && x.snapshotId && behaviourOf(x.template) === "territory" ? { snapshotId: x.snapshotId, polityId: x.focusPolityId } : null;
+        const prev = data.steps[i - 1];
+        l.focusReady = l.focus.set(
+          focusOf(s),
+          focusOf(prev),
+          s.capital ? { center: s.capital.center, name: s.capital.name } : null,
+          focusOf(prev) && prev?.capital ? prev.capital.center : null,
+          focusOf(s) ? (s.campaigns ?? []) : [],
+        );
         l.terr.prefetch(data.steps[i + 1]?.snapshotId ?? null);
         l.markers.update(i, s.year, s.center, s.placeName, s.snapshotId ? (data.capitals[s.snapshotId] ?? []) : [], s.placeId);
       },
@@ -202,6 +220,11 @@ export function MapLibreMap({ data, locale, padding, lite, reduced, onReady, onF
           signal.addEventListener("abort", jump, { once: true });
           l.map.flyTo({ center: view.center, zoom: view.zoom, duration, curve: 1.4, easing: easeInOutCubic, essential: true });
         });
+      },
+      showTerritory(i, duration, signal) {
+        const l = live.current;
+        if (!l || l.index !== i) return Promise.resolve();
+        return l.focusReady.then(() => (live.current?.index === i ? l.focus.reveal(duration, signal) : undefined));
       },
       drawRoute(i, duration, signal) {
         const l = live.current;

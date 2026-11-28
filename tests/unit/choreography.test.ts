@@ -6,6 +6,7 @@ import {
   PANEL_OUT_MS,
   ROUTE_MAX_MS,
   ROUTE_MIN_MS,
+  TERRITORY_MS,
   haversineKm,
   planTransition,
   runTransition,
@@ -73,6 +74,7 @@ describe("templates", () => {
   });
   it("plays unbuilt templates as a place for now", () => {
     expect(behaviourOf("journey")).toBe("journey");
+    expect(behaviourOf("territory")).toBe("territory");
     expect(behaviourOf("battle")).toBe("location");
     expect(behaviourOf("treaty")).toBe("location");
   });
@@ -128,6 +130,17 @@ describe("planTransition (§5.3)", () => {
     expect(reduced.route).toEqual({ at: 0, duration: 0 });
     expect(reduced.contentAt).toBe(0);
     expect(planTransition(null, step(0, A), { reduced: false }).doneAt).toBe(0);
+  });
+});
+
+describe("territory steps (§6.5)", () => {
+  it("fill in their polity when the camera arrives, jump with reduced motion, and not at all for other templates", () => {
+    const to = step(1, FAR, { template: "territory" });
+    const plan = planTransition(step(0, A), to, { reduced: false });
+    expect(plan.territory).toEqual({ at: CAMERA_AT_MS + plan.camera.duration, duration: TERRITORY_MS });
+    expect(plan.doneAt).toBeGreaterThanOrEqual(plan.territory!.at + TERRITORY_MS);
+    expect(planTransition(step(0, A), to, { reduced: true }).territory).toEqual({ at: 0, duration: 0 });
+    expect(planTransition(step(0, A), step(1, FAR), { reduced: false }).territory).toBeNull();
   });
 });
 
@@ -191,6 +204,27 @@ describe("runTransition", () => {
     expect(log).toContain("in:40");
     expect(done).toBe(false);
     await vi.advanceTimersByTimeAsync(plan.route!.duration);
+    expect(done).toBe(true);
+  });
+
+  it("asks the map to show the territory on arrival, when the map can", async () => {
+    const { log, a } = actors();
+    a.map.showTerritory = (i, d) => {
+      log.push(`territory:${i}:${d}`);
+      return Promise.resolve();
+    };
+    const to = step(1, FAR, { template: "territory" });
+    const plan = planTransition(step(0, A), to, { reduced: false });
+    void runTransition(plan, to, a, new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(plan.camera.at + plan.camera.duration - 1);
+    expect(log.some((l) => l.startsWith("territory:"))).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(log).toContain(`territory:1:${TERRITORY_MS}`);
+    // A map without borders (the SVG fallback) just skips the part.
+    const plain = actors();
+    let done = false;
+    void runTransition(plan, to, plain.a, new AbortController().signal).then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(plan.doneAt);
     expect(done).toBe(true);
   });
 

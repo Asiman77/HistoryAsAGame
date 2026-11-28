@@ -7,12 +7,14 @@
  *   150 ms   camera flies (900–1800 ms by distance, ease cubic-bezier(.65,0,.35,1))
  *   150 ms   year and age counters roll (600 ms); the portrait crossfades (500 ms)
  *   arrival  the route is drawn (1200–2000 ms) with a marker riding it
+ *   arrival  territory steps: the polity fills in over its old border, the capital flies (1400 ms)
  *   ~arrival new content fades in, title → text → chips 40 ms apart
  *
  * The new text is readable 0.9–2.0 s after the click; a journey's route keeps
  * drawing beside it and never blocks anything. A new click while a transition
  * runs aborts it: every part jumps to its end state and the next one starts.
  */
+import { behaviourOf } from "./templates";
 import type { CameraView, LngLat, MapController, ShellStep } from "./types";
 
 export const PANEL_OUT_MS = 200;
@@ -25,6 +27,8 @@ export const CAMERA_MIN_MS = 900;
 export const CAMERA_MAX_MS = 1800;
 export const ROUTE_MIN_MS = 1200;
 export const ROUTE_MAX_MS = 2000;
+/** Territory template: the new extent fills in and the capital flies (§6.5). */
+export const TERRITORY_MS = 1400;
 /** Below this the camera does not move (same place, same zoom). */
 const SAME_PLACE_KM = 5;
 
@@ -44,6 +48,7 @@ export interface TransitionPlan {
   themeAt: number;
   camera: { at: number; duration: number };
   route: { at: number; duration: number } | null;
+  territory: { at: number; duration: number } | null;
   counters: { at: number; duration: number };
   portrait: { at: number; duration: number };
   contentAt: number;
@@ -54,12 +59,13 @@ export interface TransitionPlan {
   doneAt: number;
 }
 
-type StepGeo = Pick<ShellStep, "center" | "zoom" | "route" | "distanceKm">;
+type StepGeo = Pick<ShellStep, "center" | "zoom" | "route" | "distanceKm"> & Partial<Pick<ShellStep, "template">>;
 
 /** Timings of a transition from `from` (null on first load) to `to`. */
 export function planTransition(from: StepGeo | null, to: StepGeo, { reduced }: { reduced: boolean }): TransitionPlan {
   // Any step that moves draws its route (a march to a battle too), whatever its template.
   const hasRoute = !!to.route && to.route.length > 1;
+  const territory = !!to.template && behaviourOf(to.template) === "territory";
   if (reduced || !from) {
     // Reduced motion and the first paint: jump, then a short fade (§11).
     const fade = reduced ? 150 : 0;
@@ -68,6 +74,7 @@ export function planTransition(from: StepGeo | null, to: StepGeo, { reduced }: {
       themeAt: 0,
       camera: { at: 0, duration: 0 },
       route: hasRoute ? { at: 0, duration: 0 } : null,
+      territory: territory ? { at: 0, duration: 0 } : null,
       counters: { at: 0, duration: 0 },
       portrait: { at: 0, duration: 0 },
       contentAt: 0,
@@ -89,12 +96,13 @@ export function planTransition(from: StepGeo | null, to: StepGeo, { reduced }: {
     themeAt: THEME_AT_MS,
     camera: { at: CAMERA_AT_MS, duration: cameraMs },
     route,
+    territory: territory ? { at: arrival, duration: TERRITORY_MS } : null,
     counters: { at: CAMERA_AT_MS, duration: COUNTERS_MS },
     portrait: { at: CAMERA_AT_MS, duration: PORTRAIT_MS },
     contentAt,
     stagger: STAGGER_MS,
     readableAt,
-    doneAt: Math.max(readableAt, route ? route.at + route.duration : arrival, CAMERA_AT_MS + COUNTERS_MS),
+    doneAt: Math.max(readableAt, route ? route.at + route.duration : arrival, territory ? arrival + TERRITORY_MS : arrival, CAMERA_AT_MS + COUNTERS_MS),
   };
 }
 
@@ -135,6 +143,10 @@ export function runTransition(plan: TransitionPlan, to: ShellStep, actors: Trans
   if (plan.route) {
     const route = plan.route;
     parts.push({ at: route.at, run: (i) => actors.map.drawRoute(to.index, i ? 0 : route.duration, signal) });
+  }
+  if (plan.territory && actors.map.showTerritory) {
+    const territory = plan.territory;
+    parts.push({ at: territory.at, run: (i) => actors.map.showTerritory!(to.index, i ? 0 : territory.duration, signal) });
   }
 
   return new Promise<void>((resolve) => {

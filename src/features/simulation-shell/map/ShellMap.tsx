@@ -57,24 +57,25 @@ export function ShellMap({ data, locale, padding, lite, reduced, onPlace, onPoli
   const renderer = gl === null ? null : gl && !failed ? "gl" : "svg";
   const inner = useRef<MapController>(null);
   const ready = useRef(false);
-  const last = useRef<{ index: number | null; camera: CameraView | null; drawn: number | null }>({ index: null, camera: null, drawn: null });
+  const last = useRef<{ index: number | null; camera: CameraView | null; drawn: number | null; territory: number | null }>({ index: null, camera: null, drawn: null, territory: null });
 
   const replay = () => {
     const c = inner.current;
     if (!c) return;
     ready.current = true;
-    const { index, camera, drawn } = last.current;
+    const { index, camera, drawn, territory } = last.current;
     const signal = new AbortController().signal;
     if (index !== null) c.showStep(index);
     if (camera) void c.flyTo(camera, 0, signal);
     if (drawn !== null && drawn === index) void c.drawRoute(drawn, 0, signal);
+    if (territory !== null && territory === index) void c.showTerritory?.(territory, 0, signal);
   };
 
   useImperativeHandle(
     ref,
     (): MapController => ({
       showStep(i) {
-        last.current = { ...last.current, index: i, drawn: null };
+        last.current = { ...last.current, index: i, drawn: null, territory: null };
         if (ready.current) inner.current?.showStep(i);
       },
       flyTo(view, duration, signal) {
@@ -84,6 +85,10 @@ export function ShellMap({ data, locale, padding, lite, reduced, onPlace, onPoli
       drawRoute(i, duration, signal) {
         last.current.drawn = i;
         return ready.current && inner.current ? inner.current.drawRoute(i, duration, signal) : Promise.resolve();
+      },
+      showTerritory(i, duration, signal) {
+        last.current.territory = i;
+        return ready.current && inner.current?.showTerritory ? inner.current.showTerritory(i, duration, signal) : Promise.resolve();
       },
     }),
     [],
