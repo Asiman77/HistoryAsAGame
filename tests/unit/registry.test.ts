@@ -11,7 +11,7 @@ const reg = buildRegistry({
 
 describe("registry", () => {
   it("builds deep links per simulation type", () => {
-    expect(entityPath("state", "afshar", "1736-mughan")).toBe("/states/afshar/?step=1736-mughan");
+    expect(entityPath("state", "afshar", "1736-mughan")).toBe("/dovletler/afshar/?step=1736-mughan");
     // Places have their own pages; rulers and battles still live inside other simulations.
     expect(entityPath("place", "tebriz")).toBe("/places/tebriz/");
     expect(entityPath("ruler", "x")).toBeNull();

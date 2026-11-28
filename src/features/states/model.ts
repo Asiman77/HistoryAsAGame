@@ -104,7 +104,7 @@ export function buildStateSimulation(state: State, stages: StateStep[], ctx: Sta
 
   return {
     key: `state:${state.id}`,
-    path: `/states/${state.id}/`,
+    path: `/dovletler/${state.id}/`,
     title: state.name,
     subtitle: state.years,
     ...(state.image ? { image: state.image } : {}),

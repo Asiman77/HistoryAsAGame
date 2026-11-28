@@ -142,6 +142,25 @@ export function StepContent({ step, total, position, mode, stagger, leaving = fa
       <motion.p variants={item} className={cx("m-0 leading-relaxed text-fg-secondary", mode === "learn" ? "text-16 text-fg" : "text-15")} data-testid="summary">
         {step.summary}
       </motion.p>
+      {step.facts?.length ? (
+        <motion.dl variants={item} className="m-0 grid grid-cols-2 gap-2.5" data-testid="step-facts">
+          {step.facts.map((f) => (
+            <div key={f.key} className="flex min-w-0 flex-col gap-1 rounded-button border border-fg/12 bg-surface/40 px-4 py-3" data-fact={f.key}>
+              <dt className="text-12 text-fg-muted">{f.label}</dt>
+              <dd className="m-0 text-15 font-semibold leading-snug text-fg">{f.value}</dd>
+            </div>
+          ))}
+        </motion.dl>
+      ) : null}
+      {step.events?.length ? (
+        <motion.ol variants={item} className="m-0 flex list-none flex-col gap-1.5 border-l-2 border-accent/50 py-0.5 pl-3 text-14" data-testid="step-events">
+          {step.events.map((e) => (
+            <li key={`${e.date}-${e.text}`}>
+              <span className="font-semibold tabular-nums text-fg">{e.date}</span> <span className="text-fg-secondary">· {e.text}</span>
+            </li>
+          ))}
+        </motion.ol>
+      ) : null}
       {step.battle ? (
         <motion.div variants={item}>
           <BattleCard battle={step.battle} />

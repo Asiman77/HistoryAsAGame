@@ -86,18 +86,25 @@ test("states without data say so instead of staying empty", async ({ page }, inf
   await expect(page.getByTestId("polity-no-data")).toBeVisible();
 });
 
-test("state simulation: Əfşarlar from Muğan to the end, with the dynasty strip", async ({ page }) => {
+test("state simulation: Əfşarlar from the Safavid crisis to the end, with facts, dynasty strip and final", async ({ page }, info) => {
   test.slow(); // 15 animated stages
   const errors = collectErrors(page);
-  await page.goto("/az/states/");
+  await page.goto("/az/dovletler/");
   await page.getByRole("link", { name: /Əfşarlar dövləti/ }).click();
-  await expect(page).toHaveURL(/\/az\/states\/afshar\/$/);
-  await startJourney(page);
+  await expect(page).toHaveURL(/\/az\/dovletler\/afshar\/$/);
+  const shell = page.getByTestId("simulation-shell");
+  await expect(shell).toHaveAttribute("data-step", "1722-isfahan");
   await expect(page.getByRole("heading", { level: 2, name: "Səfəvi böhranı: İsfahanın süqutu" })).toBeVisible();
-  await expect(page.getByTestId("dynasty-strip")).toBeVisible();
-  const next = page.getByRole("button", { name: /Növbəti|İrs və nəticə/ }).first();
-  for (let i = 0; i < 15; i++) await next.click();
-  await expect(page.getByRole("heading", { level: 2, name: "Əfşarlar dövləti" })).toBeVisible();
+  await expect(page.getByTestId("step-facts")).toContainText("Paytaxt");
+  await expect(page.getByTestId("step-events")).toBeVisible();
+  // The dynasty strip sits over the stages on the desktop timeline.
+  if (info.project.name === "desktop") await expect(page.getByTestId("dynasty-strip")).toBeVisible();
+  for (let i = 0; i < 14; i++) await page.getByTestId("step-next").click();
+  await expect(shell).toHaveAttribute("data-step", "1796-end");
+  await page.getByTestId("step-final").click();
+  await expect(page).toHaveURL(/\/az\/dovletler\/afshar\/final\/$/);
+  await expect(page.getByTestId("state-final")).toHaveAttribute("data-completed", "true");
+  await expect(page.getByTestId("state-final")).toContainText("Nadir");
   expect(errors).toEqual([]);
 });
 
@@ -105,8 +112,7 @@ test("Nadir Şah's coronation links to the state simulation and back", async ({ 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/az/sexsiyyetler/nadir-shah/?step=nadir-mughan");
   await page.getByTestId("step-content").getByRole("link", { name: /Əfşarlar dövləti/ }).click();
-  await expect(page).toHaveURL(/\/az\/states\/afshar\/\?step=1736-mughan/);
-  await startJourney(page, /mərhələsindən başla/);
+  await expect(page).toHaveURL(/\/az\/dovletler\/afshar\/\?step=1736-mughan/);
   await expect(page.getByRole("heading", { level: 2, name: "Muğan qurultayı: Əfşarlar dövləti" })).toBeVisible();
   await page.getByTestId("return-link").click();
   await expect(page).toHaveURL(/\/az\/sexsiyyetler\/nadir-shah\/\?step=nadir-mughan/);

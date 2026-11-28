@@ -339,6 +339,7 @@
     "dynasty": "Hökmdarlar",
     "toLegacy": "İrs və nəticə",
     "others": "Başqa dövlət seç",
+    "simulation": "Dövlət simulyasiyası",
     "facts": {
       "area": "Ərazi",
       "population": "Əhali",
@@ -690,6 +691,14 @@
         "pending": "Müəllimin təyin etdiyi mövzu müəllim paneli işə düşəndə burada görünəcək."
       }
     },
+    "stateFinal": {
+      "eyebrow": "Dövlət simulyasiyası başa çatdı · {years}",
+      "back": "Simulyasiyaya qayıt",
+      "quizTitle": "Dövlət üzrə quiz",
+      "rulers": "Bu dövrün hökmdarları",
+      "rulersLead": "Hökmdarın həyat yolunu ayrıca simulyasiyada keçə bilərsən.",
+      "others": "Başqa dövlət seç"
+    },
     "topicFinal": {
       "eyebrow": "Mövzu başa çatdı · {grade}",
       "back": "Mövzuya qayıt",
@@ -773,6 +782,12 @@
         "good": "Yaxşı nəticədir, bəzi mərhələlərə yenidən baxa bilərsən.",
         "low": "Mövzunu yenidən keçməyə dəyər, cavablar mərhələlərdədir.",
         "empty": "Bu mövzu üçün suallar hələ hazırlanmayıb."
+      },
+      "state": {
+        "great": "Əla! Bu dövlətin tarixini yaxşı tanıyırsan.",
+        "good": "Yaxşı nəticədir, bəzi mərhələlərə yenidən baxa bilərsən.",
+        "low": "Mərhələləri yenidən keçməyə dəyər, cavablar oradadır.",
+        "empty": "Bu dövlət üçün suallar hələ hazırlanmayıb."
       },
       "badge": "Sınaq nişanı: bütün suallara düz cavab",
       "again": "Yenidən",
@@ -887,6 +902,8 @@
     "pause": "Dayandır",
     "stepHeader": "Mərhələ {current} / {total}",
     "ownerLink": "{name}: bütün simulyasiya",
+    "dynasty": "Sülalə",
+    "stages": "Mərhələlər",
     "timeline": "Həyat yolu",
     "timelineOf": { "person": "Həyat yolu", "topic": "Mövzunun mərhələləri", "state": "Dövlətin mərhələləri", "conflict": "Müharibənin günləri" },
     "timelineState": "Mərhələlər",

@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { cx } from "@/lib/cx";
-import type { ShellStep } from "../types";
+import type { ShellData, ShellStep } from "../types";
+import { DynastyStrip } from "./DynastyStrip";
 import { TONE_BG, TONE_BORDER, moodTone } from "./mood";
 
 /**
@@ -11,7 +12,20 @@ import { TONE_BG, TONE_BORDER, moodTone } from "./mood";
  * passed part of the line in the period gradient, the current node large.
  * Nodes are buttons; the strip scrolls sideways and keeps the current node in view.
  */
-export function ShellTimeline({ steps, current, onSelect, label }: { steps: ShellStep[]; current: number; onSelect: (index: number) => void; label?: string }) {
+export function ShellTimeline({
+  steps,
+  current,
+  onSelect,
+  label,
+  dynasty,
+}: {
+  steps: ShellStep[];
+  current: number;
+  onSelect: (index: number) => void;
+  label?: string;
+  /** State simulations: the dynasty strip above the stages (§6.5). */
+  dynasty?: ShellData["dynasty"];
+}) {
   const t = useTranslations("shell");
   const list = useRef<HTMLOListElement>(null);
   const pos = Math.max(0, steps.findIndex((s) => s.index === current));
@@ -24,6 +38,11 @@ export function ShellTimeline({ steps, current, onSelect, label }: { steps: Shel
 
   return (
     <nav aria-label={label ?? t("timeline")} className="relative z-10 shrink-0 border-t border-line bg-surface-panel/95 px-4 pb-4 pt-3 backdrop-blur-md md:px-7" data-testid="shell-timeline">
+      {dynasty ? (
+        <div className="mb-3">
+          <DynastyStrip dynasty={dynasty} year={steps.find((s) => s.index === current)?.year ?? dynasty.from} label={t("dynasty")} />
+        </div>
+      ) : null}
       <div className="flex items-center justify-between text-12 uppercase tracking-[0.18em] text-fg-secondary">
         <span>{label ?? t("timeline")}</span>
         <span className="hidden md:inline">{t("keyboardHint")}</span>

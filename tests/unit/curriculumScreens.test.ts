@@ -106,7 +106,7 @@ describe("curriculum without data, and the sample grade", () => {
       [2, "1747-assassination", "state", "territory"],
       [3, "1748-khanates", "state", "territory"],
     ]);
-    expect(shell.steps[1]!.owner).toEqual({ type: "state", id: "afshar", name: "Əfşarlar dövləti", stepKey: "1739-india", href: "/states/afshar/?step=1739-india" });
+    expect(shell.steps[1]!.owner).toEqual({ type: "state", id: "afshar", name: "Əfşarlar dövləti", stepKey: "1739-india", href: "/dovletler/afshar/?step=1739-india" });
     // A person step keeps its age and portrait; a state stage has none.
     expect(shell.steps[0]!.age).not.toBeNull();
     expect(shell.steps[1]!.age).toBeNull();

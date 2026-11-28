@@ -232,8 +232,8 @@ export interface FinalQuizProps {
   simHref: string;
   /** A perfect score earns the quiz badge (saved progress). */
   onFinish: (score: number, total: number) => void;
-  /** Whose quiz it is, for the result's words: a life (person) or a curriculum topic. */
-  about?: "life" | "topic";
+  /** Whose quiz it is, for the result's words: a life (person), a curriculum topic or a state. */
+  about?: "life" | "topic" | "state";
 }
 
 /**
@@ -254,7 +254,7 @@ export function FinalQuiz({ ownerKey, deck, land, simHref, onFinish, about = "li
   const answered = results[qi] ?? null;
   const done = qi >= deck.length;
 
-  if (!deck.length) return <p className="m-0 text-15 text-fg-secondary">{about === "topic" ? t("topic.empty") : t("empty")}</p>;
+  if (!deck.length) return <p className="m-0 text-15 text-fg-secondary">{about === "life" ? t("empty") : t(`${about}.empty`)}</p>;
 
   const answer = (a: QuizAnswer) => {
     if (!q || answered) return;
@@ -299,7 +299,7 @@ export function FinalQuiz({ ownerKey, deck, land, simHref, onFinish, about = "li
         <p className="m-0 font-heading text-60 font-medium leading-none text-fg" data-testid="quiz-score">
           {t("score", { score: s.score, total: s.total })}
         </p>
-        <p className="m-0 text-16 text-fg-secondary">{about === "topic" ? t(`topic.${s.level}`) : t(s.level)}</p>
+        <p className="m-0 text-16 text-fg-secondary">{about === "life" ? t(s.level) : t(`${about}.${s.level}`)}</p>
         {s.perfect ? (
           <p className="m-0 inline-flex items-center gap-2 self-start rounded-full border border-accent bg-accent/15 px-3 py-1.5 text-14 font-semibold text-accent" data-testid="quiz-badge">
             <Star size={14} aria-hidden fill="currentColor" /> {t("badge")}

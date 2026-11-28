@@ -33,7 +33,7 @@ test("a topic from the grade list, through its steps and quiz, to the next topic
 test("a topic tells person and state steps, each linked to its own simulation", async ({ page }) => {
   await page.goto("/az/kurikulum/10/azerbaycan-torpaqlarinin-azad-olunmasi-ugrunda-mubarize/?step=1735-caucasus");
   await expect(page.getByTestId("step-content")).toContainText("Əfşarlar dövləti");
-  await expect(page.getByTestId("owner-link").getByRole("link")).toHaveAttribute("href", "/az/states/afshar/?step=1735-caucasus");
+  await expect(page.getByTestId("owner-link").getByRole("link")).toHaveAttribute("href", "/az/dovletler/afshar/?step=1735-caucasus");
   await page.goto("/az/kurikulum/10/azerbaycan-torpaqlarinin-azad-olunmasi-ugrunda-mubarize/?step=nadir-baghavard");
   await expect(page.getByTestId("step-content")).toContainText("Nadir Şah Əfşar");
 

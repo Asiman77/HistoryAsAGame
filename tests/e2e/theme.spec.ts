@@ -30,8 +30,7 @@ test("a simulation follows the period of each step", async ({ page }) => {
   await page.goto("/az/sexsiyyetler/shah-ismayil/?step=ismayil-coronation");
   await expect.poll(() => themeOf(page)).toBe("sefevi");
 
-  await page.goto("/az/states/afshar/?step=1739-india");
-  await page.getByRole("dialog").getByRole("button").first().click();
+  await page.goto("/az/dovletler/afshar/?step=1739-india");
   await expect.poll(() => themeOf(page)).toBe("efshar-hind");
 
   await page.goto("/az/doyusler/");

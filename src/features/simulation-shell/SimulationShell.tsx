@@ -394,7 +394,7 @@ export function SimulationShell({ data }: { data: ShellData }) {
       </div>
 
       {desktop ? (
-        <ShellTimeline steps={visible} current={index} onSelect={go} label={t(`timelineOf.${data.kind}`)} />
+        <ShellTimeline steps={visible} current={index} onSelect={go} label={t(`timelineOf.${data.kind}`)} {...(data.dynasty ? { dynasty: data.dynasty } : {})} />
       ) : (
         <BottomSheet
           snap={sheet}
