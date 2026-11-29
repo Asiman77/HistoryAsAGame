@@ -12,6 +12,9 @@ const reg = buildRegistry({
 describe("registry", () => {
   it("builds deep links per simulation type", () => {
     expect(entityPath("state", "afshar", "1736-mughan")).toBe("/dovletler/afshar/?step=1736-mughan");
+    // A war opens on its intro; a day of it on the day view (?day=).
+    expect(entityPath("conflict", "karabakh-war-2020")).toBe("/doyusler/karabakh-war-2020/");
+    expect(entityPath("conflict", "karabakh-war-2020", "2020-11-08")).toBe("/doyusler/karabakh-war-2020/gun/?day=2020-11-08");
     // Places have their own pages; rulers and battles still live inside other simulations.
     expect(entityPath("place", "tebriz")).toBe("/places/tebriz/");
     expect(entityPath("ruler", "x")).toBeNull();
@@ -39,10 +42,10 @@ describe("registry", () => {
 describe("battles inside a conflict", () => {
   const r = buildRegistry({
     simulations: [],
-    others: [{ type: "battle", id: "shusha-2020", title: { az: "Şuşa əməliyyatı" }, url: "/conflicts/karabakh-war-2020/?step=2020-11-08" }],
+    others: [{ type: "battle", id: "shusha-2020", title: { az: "Şuşa əməliyyatı" }, url: entityPath("conflict", "karabakh-war-2020", "2020-11-08")! }],
     planned: [],
   });
   it("link to the conflict day that shows them", () => {
-    expect(resolveRef({ type: "battle", id: "shusha-2020" }, r).href).toBe("/conflicts/karabakh-war-2020/?step=2020-11-08");
+    expect(resolveRef({ type: "battle", id: "shusha-2020" }, r).href).toBe("/doyusler/karabakh-war-2020/gun/?day=2020-11-08");
   });
 });

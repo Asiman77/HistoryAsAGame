@@ -200,7 +200,7 @@ export function MapLibreMap({ data, locale, padding, lite, reduced, onReady, onF
           focusOf(s) ? (s.campaigns ?? []) : [],
         );
         // Liberation steps: earlier days green, the day's own settlements grey until showLiberation.
-        l.liberation?.set(s.war && s.war.conflictId === data.liberation?.conflictId && behaviourOf(s.template) === "liberation" ? s.war.order : null);
+        l.liberation?.set(s.war && s.war.conflictId === data.liberation?.conflictId && behaviourOf(s.template) === "liberation" ? s.war.order : null, s.center);
         l.terr.prefetch(data.steps[i + 1]?.snapshotId ?? null);
         l.markers.update(i, s.year, s.center, s.placeName, s.snapshotId ? (data.capitals[s.snapshotId] ?? []) : [], s.placeId);
       },

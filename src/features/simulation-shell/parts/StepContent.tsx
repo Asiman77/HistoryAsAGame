@@ -9,6 +9,7 @@ import { cx } from "@/lib/cx";
 import type { ShellChoice, ShellStep } from "../types";
 import { AlternativeVersions, BattleCard, hasMore, MoreSection } from "./StepExtras";
 import type { ShellMode } from "./TopBar";
+import { WarDayBlocks } from "./War";
 
 const item: Variants = {
   hidden: { opacity: 0, y: 8 },
@@ -78,6 +79,10 @@ export interface StepContentProps {
   onPlace?: (placeId: string) => void;
   /** A related link is about to be followed (the shell remembers the way back). */
   onFollow?: (href: string) => void;
+  /** War days: opens the war's memorial (null when the simulation has none, e.g. a topic). */
+  onMemorial?: (() => void) | null;
+  /** War days: name of the war's Victory Day on the culmination ("Zəfər Günü"). */
+  victoryTitle?: string | null;
   compact?: boolean;
 }
 
@@ -86,7 +91,7 @@ export interface StepContentProps {
  * the narrative first (story) or the facts and open sources first (learn).
  * Children come in one after another, `stagger` ms apart.
  */
-export function StepContent({ step, total, position, mode, stagger, leaving = false, picked, onPick, legends, onPlace, onFollow, compact }: StepContentProps) {
+export function StepContent({ step, total, position, mode, stagger, leaving = false, picked, onPick, legends, onPlace, onFollow, onMemorial = null, victoryTitle = null, compact }: StepContentProps) {
   const t = useTranslations("shell");
   const disputed = step.claims.filter((c) => c.type === "disputed");
   const others = step.claims.filter((c) => c.type !== "disputed");
@@ -142,6 +147,7 @@ export function StepContent({ step, total, position, mode, stagger, leaving = fa
       <motion.p variants={item} className={cx("m-0 leading-relaxed text-fg-secondary", mode === "learn" ? "text-16 text-fg" : "text-15")} data-testid="summary">
         {step.summary}
       </motion.p>
+      {step.war ? <WarDayBlocks step={step} war={step.war} victoryTitle={victoryTitle} onMemorial={onMemorial} /> : null}
       {step.facts?.length ? (
         <motion.dl variants={item} className="m-0 grid grid-cols-2 gap-2.5" data-testid="step-facts">
           {step.facts.map((f) => (

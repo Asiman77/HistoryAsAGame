@@ -18,6 +18,7 @@ export function ShellTimeline({
   onSelect,
   label,
   dynasty,
+  flag = false,
 }: {
   steps: ShellStep[];
   current: number;
@@ -25,6 +26,8 @@ export function ShellTimeline({
   label?: string;
   /** State simulations: the dynasty strip above the stages (§6.5). */
   dynasty?: ShellData["dynasty"];
+  /** The days of a war: the passed part of the line in the flag's colours (WarDay artboard). */
+  flag?: boolean;
 }) {
   const t = useTranslations("shell");
   const list = useRef<HTMLOListElement>(null);
@@ -53,7 +56,10 @@ export function ShellTimeline({
           <span
             aria-hidden
             className="absolute left-[54px] top-[27px] h-0.5"
-            style={{ width: `calc((100% - 108px) * ${progress})`, background: "linear-gradient(90deg, var(--secondary-2), var(--accent))" }}
+            style={{
+              width: `calc((100% - 108px) * ${progress})`,
+              background: flag ? "linear-gradient(90deg, var(--flag-blue), var(--flag-red), var(--flag-green))" : "linear-gradient(90deg, var(--secondary-2), var(--accent))",
+            }}
           />
           {steps.map((s, i) => {
             const tone = moodTone(s.mood);

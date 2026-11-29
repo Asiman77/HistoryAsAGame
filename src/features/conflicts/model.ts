@@ -109,7 +109,7 @@ export function buildConflictSimulation(conflict: Conflict, days: WarDay[], ctx:
 
   return {
     key: `conflict:${conflict.id}`,
-    path: `/conflicts/${conflict.id}/`,
+    path: `/doyusler/${conflict.id}/gun/`,
     title: conflict.name,
     subtitle: conflict.years,
     conflict,

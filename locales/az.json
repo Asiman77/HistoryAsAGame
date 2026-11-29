@@ -353,10 +353,6 @@
     "counterOf": "Müharibənin",
     "counterDay": "{n} günü",
     "toFinal": "Zəfər və xatirə",
-    "finalTitle": "Zəfər",
-    "day": "Gün",
-    "liberatedCounter": "Azad olunub",
-    "dayOf": "Müharibənin {n}-ci günü",
     "kinds": {
       "operation": "Əməliyyat",
       "liberation": "Azadlıq",
@@ -364,10 +360,6 @@
       "statement": "Bəyanat",
       "epilogue": "Qayıdış"
     },
-    "shushaBanner": "Şuşa azad olundu!",
-    "memorialNote": "Həlak olan dinc sakinlərin xatirəsi əziz tutulur.",
-    "liberatedTitle": "Azad olunan yaşayış məntəqələri",
-    "liberatedCount": "Rəsmi açıqlamada adı çəkilən {n} yaşayış məntəqəsi",
     "settlementKinds": {
       "city": "şəhər",
       "town": "qəsəbə",
@@ -375,23 +367,7 @@
       "height": "yüksəklik",
       "district": "rayon"
     },
-    "repeated": "təkrar xatırlanır",
-    "noCoordinate": "Etibarlı koordinat tapılmadığı üçün xəritədə işarələnməyib",
-    "extraLiberated": "Bundan əlavə adları sadalanmadan: {villages} kənd, {towns} qəsəbə, {heights} strateji yüksəklik.",
-    "commandersOfDay": "Bu gün adı çəkilən sərkərdələr",
-    "mapNote": "Xəritədə cəbhə xətti çəkilmir: yalnız rəsmi açıqlamalarda adı çəkilən azad olunmuş yaşayış məntəqələri işarələnir. Koordinatlar: © OpenStreetMap contributors (ODbL).",
-    "heroesButton": "Qəhrəmanlar ({n})",
-    "commandersButton": "Sərkərdələr",
-    "memorialKicker": "Əbədi xatirə",
-    "heroesTitle": "Vətən Müharibəsi Qəhrəmanları",
-    "heroesLead": "9 dekabr 2020-ci il sərəncamı ilə \"Vətən Müharibəsi Qəhrəmanı\" adı verilən hərbi qulluqçular. Fotolar və ətraflı məlumat yalnız rəsmi, icazəli mənbələrdən əlavə olunacaq.",
-    "fallenHeroes": "Şəhid qəhrəmanlar",
-    "livingHeroes": "Qəhrəmanlar",
-    "posthumous": "ölümündən sonra",
-    "heroesSource": "Mənbə: Prezidentin 9 dekabr 2020-ci il sərəncamı (Report.az). Sonrakı sərəncamlarla verilən adlar hələ əlavə edilməyib.",
-    "commandersTitle": "Sərkərdələr",
-    "commandersNote": "Siyahıya yalnız AZƏRTAC xronikasında adı çəkilən komandanlar daxildir. Vəzifələr 2020-ci il üzrədir.",
-    "musicPending": "Bu bölmə üçün planlaşdırılan {n} musiqi əsəri hüquq sahiblərinin icazəsini gözləyir. Hazırda müvəqqəti sintez səslər istifadə olunur."
+    "extraLiberated": "Bundan əlavə adları sadalanmadan: {villages} kənd, {towns} qəsəbə, {heights} strateji yüksəklik."
   },
   "theme": {
     "art": "Fon",
@@ -693,6 +669,22 @@
         "pending": "Müəllimin təyin etdiyi mövzu müəllim paneli işə düşəndə burada görünəcək."
       }
     },
+    "warFinal": {
+      "eyebrow": "Müharibə başa çatdı · {years}",
+      "back": "Günlərə qayıt",
+      "quizTitle": "Müharibə üzrə quiz",
+      "flag": "Azərbaycan bayrağı",
+      "notes": "Xatirə günləri",
+      "memorial": "Qəhrəmanlar və xatirə",
+      "memorialLead": "Vətən Müharibəsi Qəhrəmanları adı verilən hərbi qulluqçular və Anım Günü.",
+      "openMemorial": "Xatirə bölməsini aç",
+      "commanders": "Sərkərdələr",
+      "commandersNote": "Siyahıya yalnız AZƏRTAC xronikasında adı çəkilən komandanlar daxildir. Vəzifələr 2020-ci il üzrədir.",
+      "sources": "Mənbələr",
+      "intro": "Girişə qayıt",
+      "others": "Başqa döyüş seç",
+      "musicPending": "Bu bölmə üçün planlaşdırılan {n} musiqi əsəri hüquq sahiblərinin icazəsini gözləyir. Hazırda müvəqqəti sintez səslər istifadə olunur."
+    },
     "stateFinal": {
       "eyebrow": "Dövlət simulyasiyası başa çatdı · {years}",
       "back": "Simulyasiyaya qayıt",
@@ -816,6 +808,12 @@
         "low": "Mərhələləri yenidən keçməyə dəyər, cavablar oradadır.",
         "empty": "Bu dövlət üçün suallar hələ hazırlanmayıb."
       },
+      "war": {
+        "great": "Əla! Müharibənin günlərini yaxşı tanıyırsan.",
+        "good": "Yaxşı nəticədir, bəzi günlərə yenidən baxa bilərsən.",
+        "low": "Günləri yenidən keçməyə dəyər, cavablar oradadır.",
+        "empty": "Bu müharibə üçün suallar hələ hazırlanmayıb."
+      },
       "badge": "Sınaq nişanı: bütün suallara düz cavab",
       "again": "Yenidən",
       "empty": "Bu səyahət üçün suallar hələ hazırlanmayıb."
@@ -916,6 +914,22 @@
     "youRule": "Bu dövlətin hökmdarı sənsən."
   },
   "shell": {
+    "war": {
+      "flag": "Azərbaycan bayrağı",
+      "legendFree": "Azad olunub",
+      "legendOccupied": "Hələ işğal altında",
+      "mapNote": "Stilizə, sxematik xəritə: cəbhə xətti çəkilmir, yalnız rəsmi açıqlamalarda adı çəkilən azad olunmuş yaşayış məntəqələri işarələnir. Koordinatlar: © OpenStreetMap contributors (ODbL).",
+      "liberatedSoFar": "Bu günə qədər azad olunmuş yaşayış məntəqələri",
+      "liberatedNote": "Rəsmi açıqlamalarda adı və ya sayı çəkilənlər",
+      "liberatedToday": "Bu gün adı çəkilən {n} yaşayış məntəqəsi",
+      "repeated": "təkrar xatırlanır",
+      "noCoordinate": "Etibarlı koordinat tapılmadığı üçün xəritədə işarələnməyib",
+      "commanders": "Sərkərdələr",
+      "fallen": "Bu gün şəhid olan qəhrəmanlarımız",
+      "fallenNone": "Qəhrəmanın şəhid olduğu gün yalnız rəsmi mənbə göstərəndə burada qeyd olunur.",
+      "allHeroes": "Bütün qəhrəmanlar",
+      "memorialNote": "Həlak olan dinc sakinlərin xatirəsi əziz tutulur."
+    },
     "back": "Geri: {label}",
     "modeLabel": "Rejim",
     "story": "Hekayə",

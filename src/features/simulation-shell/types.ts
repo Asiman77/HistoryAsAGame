@@ -105,6 +105,8 @@ export interface ShellStep {
   nodeLabel: string;
   /** Date on the timeline node instead of the year, when the steps share one (war days: "27.09"). */
   timeLabel?: string;
+  /** The step on its neighbours' buttons, when "place, year" says little (war days: "21 oktyabr"). */
+  navLabel?: string;
   template: Template;
   mood: Mood;
   themeId: string;
@@ -184,6 +186,23 @@ export interface ShellWarDay {
   /** Heroes who fell on this day: only when an official source gives the date. */
   fallen: { id: string; name: string; rank: string }[];
   statement: { title: string; url: string } | null;
+}
+
+/** A hero of a war's memorial (official decree). */
+export interface ShellHero {
+  id: string;
+  name: string;
+  rank: string;
+  posthumous: boolean;
+  birthPlace: string | null;
+  /** Only an official photo with permission (schema: HeroPhoto); never generated. Otherwise a silhouette. */
+  photo: { src: string; credit: string } | null;
+}
+
+/** The memorial section of a war: heroes from the official decree and the war's day of remembrance. */
+export interface ShellMemorial {
+  heroes: ShellHero[];
+  remembrance: { title: string; text: string; sources: ShellSource[] } | null;
 }
 
 /** Liberation template: a settlement named as liberated in the official statements of a war. */
@@ -275,6 +294,8 @@ export interface ShellData {
   political: PanelPolitical;
   /** The snapshots the steps use, with their polities' names, capitals and overlords. */
   snapshots: { id: string; polities: { id: string; name: string; capitalId?: string; vassalOf?: string }[] }[];
+  /** War-wide parts of a war's day view: the memorial and the name of the war's Victory Day (the culmination). */
+  war?: { memorial: ShellMemorial | null; victoryTitle: string | null };
   /** Liberated settlements of the war the steps tell (liberation template), grey until their day, then green. */
   liberation?: { conflictId: string; settlements: ShellSettlement[] };
   /** Dynasty strip (state simulations): reigns of the state's polities over the years of the steps, on a true year scale. */

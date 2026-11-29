@@ -16,7 +16,7 @@ export interface StepNavProps {
   compact?: boolean;
 }
 
-const label = (s: ShellStep) => `${s.nodeLabel}, ${s.year}`;
+const label = (s: ShellStep) => s.navLabel ?? `${s.nodeLabel}, ${s.year}`;
 
 /**
  * Previous / next with the neighbours' names (§5.1). Always enabled: a click
@@ -66,7 +66,7 @@ export function StepNav({ prev, next, final, onPrev, onNext, compact }: StepNavP
         aria-keyshortcuts="ArrowLeft"
         data-testid="step-prev"
       >
-        <span aria-hidden>←</span> <span className="truncate">{prev ? prev.nodeLabel : ""}</span>
+        <span aria-hidden>←</span> <span className="truncate">{prev ? (prev.navLabel ?? prev.nodeLabel) : ""}</span>
       </Button>
       {nextButton}
     </div>

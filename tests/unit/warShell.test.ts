@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { redirectTarget } from "@/components/RootRedirect";
 import { FileSystemRepository } from "@/data/fileSystemRepository";
 import { buildConflictShell, type ConflictShell } from "@/features/conflicts/shell";
 import { keyDays } from "@/features/conflicts/war";
@@ -97,5 +98,14 @@ describe("war rules (§6.6)", () => {
   it("a hero is named on a day only when an official source dates it", () => {
     const dated = new Set(built.sim.steps.flatMap((s) => s.day.fallenHeroes ?? []));
     for (const s of built.shell.steps) for (const f of s.war!.fallen) expect(dated.has(f.id)).toBe(true);
+  });
+});
+
+describe("old war addresses", () => {
+  const step = { to: "/az/doyusler/karabakh-war-2020/gun/", param: "day" };
+  it("go to the intro, or with a day to the day view under ?day=", () => {
+    expect(redirectTarget("/az/doyusler/karabakh-war-2020/", "", { step })).toBe("/az/doyusler/karabakh-war-2020/");
+    expect(redirectTarget("/az/doyusler/karabakh-war-2020/", "?step=2020-11-08", { step })).toBe("/az/doyusler/karabakh-war-2020/gun/?day=2020-11-08");
+    expect(redirectTarget("/az/dovletler/afshar/", "?step=1739-india", { keepQuery: true })).toBe("/az/dovletler/afshar/?step=1739-india");
   });
 });

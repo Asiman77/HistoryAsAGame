@@ -25,11 +25,11 @@ export function MemorialSection({ memorial, onClose }: { memorial: WarMemorial; 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     close.current?.focus();
+    // Keys belong to the dialog while it is open: Esc closes it, the page behind does not step on.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        onClose();
-      }
+      if (e.key === "Tab") return;
+      e.stopPropagation();
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey, true);
     const overflow = document.body.style.overflow;

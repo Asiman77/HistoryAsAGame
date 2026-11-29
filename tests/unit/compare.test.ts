@@ -115,7 +115,7 @@ describe("compare page data", async () => {
   it("a war day that is a battle carries it, and the battle has a name and link", () => {
     const shusha = owner("conflict:karabakh-war-2020").events.find((e) => e.battles.includes("shusha-2020"));
     expect(shusha).toBeDefined();
-    expect(data.battles["shusha-2020"]!.href).toMatch(/^\/conflicts\/karabakh-war-2020\/\?step=/);
+    expect(data.battles["shusha-2020"]!.href).toMatch(/^\/doyusler\/karabakh-war-2020\/gun\/\?day=/);
   });
 
   it("reads the pair from the URL and falls back with a notice", () => {

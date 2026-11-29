@@ -80,6 +80,8 @@ export function conflictSteps(sim: ConflictSimulationData, locale: Locale, extra
       nodeLabel: dayPlace(base.placeName),
       // Every day of a war is in the same year: the node shows the day (artboard: "27.09").
       timeLabel: dayMonth(day.date),
+      // WarDay artboard: "← 17 oktyabr", "22 oktyabr →".
+      ...(day.date.day && day.date.month ? { navLabel: `${day.date.day} ${m.months[day.date.month - 1]}` } : {}),
       template: deriveTemplate({ ...(day.template ? { template: day.template } : {}), warDay: true }),
       stampId: null,
       from: null,

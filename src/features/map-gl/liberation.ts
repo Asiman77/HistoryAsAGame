@@ -12,8 +12,12 @@ const GREY = STATIC_TOKENS["map-occupied"];
 const GREY_EDGE = STATIC_TOKENS["map-occupied-edge"];
 /** Share of the wave each settlement's ring takes; the farthest one starts at 1 − RING. */
 const RING = 0.4;
-/** Names drawn for the day: towns first, then villages, as many as fit. */
+/** Names drawn for the day: towns first, then villages, as many as fit without overlapping. */
 const MAX_LABELS = 10;
+/** Rough size of a label on screen (12 px semibold), enough to keep two from overlapping. */
+const labelBox = (name: string, [x, y]: [number, number]) => ({ x0: x - name.length * 3.6 - 4, x1: x + name.length * 3.6 + 4, y0: y + 5, y1: y + 23 });
+type Box = ReturnType<typeof labelBox>;
+const overlaps = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
 
 /**
  * Liberation template (§5.2, §6.6) on the MapLibre stage. Every settlement
@@ -25,6 +29,8 @@ const MAX_LABELS = 10;
  */
 export class LiberationLayers {
   private order: number | null = null;
+  /** The day's own place: its marker and name stay clear of the settlement names. */
+  private place: [number, number] | null = null;
   private labels: Marker[] = [];
   private seq = 0;
 
@@ -99,9 +105,10 @@ export class LiberationLayers {
    * Static state of a step: settlements of earlier days green, the day's own still grey until
    * reveal(). `order` null (a step that is not a war day) hides the layer.
    */
-  set(order: number | null) {
+  set(order: number | null, place: [number, number] | null = null) {
     this.seq++;
     this.order = order;
+    this.place = place;
     this.clearLabels();
     const visibility = order === null ? "none" : "visible";
     this.map.setLayoutProperty("lib-dots", "visibility", visibility);
@@ -117,7 +124,22 @@ export class LiberationLayers {
     if (order === null) return Promise.resolve();
     const seq = this.seq;
     const today = this.settlements.filter((s) => s.at === order);
-    const named = [...today].sort((a, b) => Number(b.big) - Number(a.big) || a.wave - b.wave).slice(0, MAX_LABELS);
+    // Towns first, then the nearest villages; a name that would overlap one already placed (or the day's own) is left out.
+    const taken: Box[] = [];
+    if (this.place) {
+      const p = this.map.project(this.place);
+      taken.push({ x0: p.x - 12, x1: p.x + 150, y0: p.y - 18, y1: p.y + 18 });
+    }
+    const named = [...today]
+      .sort((a, b) => Number(b.big) - Number(a.big) || a.wave - b.wave)
+      .filter((s) => {
+        if (taken.length > MAX_LABELS) return false;
+        const p = this.map.project(s.center);
+        const box = labelBox(s.name, [p.x, p.y]);
+        if (taken.some((t) => overlaps(t, box))) return false;
+        taken.push(box);
+        return true;
+      });
     const instant = duration <= 0 || signal.aborted;
     this.labels = named.map((s) => {
       const host = document.createElement("div");

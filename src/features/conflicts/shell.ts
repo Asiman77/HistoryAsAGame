@@ -81,6 +81,7 @@ export async function buildConflictShell(repo: HistoryRepository, id: string, lo
     steps,
     ...shellFrame(sim, steps, c),
     liberation: conflictLiberation(sim, locale),
+    war: { memorial: memorialOf(sim.heroes, memorial, locale), victoryTitle: victory ? tr(victory.title) : null },
   };
 
   const deck = buildDeck({
@@ -111,5 +112,5 @@ export async function buildConflictShell(repo: HistoryRepository, id: string, lo
   let lastIndex = steps.length - 1;
   while (lastIndex > 0 && steps[lastIndex]!.claimType === "legend") lastIndex--;
 
-  return { shell, sim, conflict, memorial: memorialOf(sim.heroes, memorial, locale), culminationId, deck, lastIndex };
+  return { shell, sim, conflict, memorial: shell.war!.memorial!, culminationId, deck, lastIndex };
 }

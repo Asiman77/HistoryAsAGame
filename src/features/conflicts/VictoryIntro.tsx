@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Volume2, VolumeX } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { AtmosphereBackground } from "@/components/atmosphere/AtmosphereBackground";
@@ -59,6 +59,19 @@ function readSeen(id: string): boolean {
 }
 const RISE = { duration: 1, ease: [0.2, 0.7, 0.2, 1] as const };
 
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const subscribeReduced = (fn: () => void) => {
+  const mq = window.matchMedia(REDUCED);
+  mq.addEventListener("change", fn);
+  return () => mq.removeEventListener("change", fn);
+};
+/**
+ * Reduced motion without a hydration mismatch: the page is prerendered, so the
+ * first client render must match the server's (the intro's first frame); the
+ * real preference applies right after.
+ */
+const useReducedMotionAfterHydration = () => useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED).matches, () => false);
+
 /** Flag colour of a key day before the culmination: the war's way told in thirds (Victory artboard). */
 const DOT = ["bg-flag-blue", "bg-flag-red", "bg-flag-green"] as const;
 
@@ -71,7 +84,7 @@ const DOT = ["bg-flag-blue", "bg-flag-red", "bg-flag-green"] as const;
  */
 export function VictoryIntro({ data }: { data: VictoryIntroData }) {
   const t = useTranslations("pages.warIntro");
-  const reduced = useReducedMotion() ?? false;
+  const reduced = useReducedMotionAfterHydration();
   const settings = useSettings();
   // Plays once per visit (tab); the server renders the first frame of the intro.
   const seen = useSyncExternalStore(noopSubscribe, () => readSeen(data.id), () => false);

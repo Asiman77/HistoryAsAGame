@@ -233,7 +233,7 @@ export interface FinalQuizProps {
   /** A perfect score earns the quiz badge (saved progress). */
   onFinish: (score: number, total: number) => void;
   /** Whose quiz it is, for the result's words: a life (person), a curriculum topic or a state. */
-  about?: "life" | "topic" | "state";
+  about?: "life" | "topic" | "state" | "war";
 }
 
 /**

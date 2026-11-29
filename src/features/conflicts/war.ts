@@ -6,7 +6,7 @@
  */
 import type { Commemoration, Hero, Locale } from "@/domain/schema";
 import { shellSource } from "@/features/simulation-shell/stepAdapter";
-import type { ShellSource, ShellStep } from "@/features/simulation-shell/types";
+import type { ShellHero, ShellMemorial, ShellStep } from "@/features/simulation-shell/types";
 import { withBasePath } from "@/lib/basePath";
 import { t } from "@/lib/i18n";
 
@@ -16,21 +16,8 @@ export function warCommemorations(list: readonly Commemoration[], conflictId: st
   return { victory: of("victory"), memorial: of("memorial") };
 }
 
-export interface WarHero {
-  id: string;
-  name: string;
-  rank: string;
-  posthumous: boolean;
-  birthPlace: string | null;
-  /** Only an official photo with permission (schema: HeroPhoto); never generated. Otherwise a silhouette. */
-  photo: { src: string; credit: string } | null;
-}
-
-/** The memorial section: heroes from the official decree and the war's day of remembrance. */
-export interface WarMemorial {
-  heroes: WarHero[];
-  remembrance: { title: string; text: string; sources: ShellSource[] } | null;
-}
+export type WarHero = ShellHero;
+export type WarMemorial = ShellMemorial;
 
 export function memorialOf(heroes: readonly Hero[], remembrance: Commemoration | null, locale: Locale): WarMemorial {
   return {

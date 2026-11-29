@@ -16,6 +16,8 @@ const NEW_ROUTES = [
   "/az/doyusler/",
   "/az/doyusler/karabakh-war-2020/",
   "/az/doyusler/karabakh-war-2020/gun/",
+  "/az/doyusler/karabakh-war-2020/gun/?day=2020-11-08",
+  "/az/doyusler/karabakh-war-2020/final/",
   "/az/dovletler/",
   "/az/dovletler/afshar/",
   "/az/mekanlar/",
@@ -111,10 +113,10 @@ test("the curriculum opens the grade chosen last", async ({ page }) => {
 });
 
 test("skeleton screens name their subject from data and link to the page that serves it today", async ({ page }) => {
-  await page.goto("/az/doyusler/karabakh-war-2020/gun/");
-  await expect(page.getByRole("heading", { level: 1, name: "Şanlı Zəfər tariximiz" })).toBeVisible();
+  await page.goto("/az/mekanlar/tebriz/");
+  await expect(page.getByRole("heading", { level: 1, name: /Təbriz/ })).toBeVisible();
   await page.getByRole("link", { name: /Hazırkı versiyada aç/ }).click();
-  await expect(page).toHaveURL(/\/az\/conflicts\/karabakh-war-2020\/$/);
+  await expect(page).toHaveURL(/\/az\/places\/tebriz\/$/);
   // The state simulation is no longer a skeleton; its old address redirects with the step.
   await page.goto("/az/states/afshar/?step=1739-india");
   await expect(page).toHaveURL(/\/az\/dovletler\/afshar\/\?step=1739-india$/);

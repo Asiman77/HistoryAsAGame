@@ -27,6 +27,8 @@ import { ShellMap } from "./map/ShellMap";
 import { RulerPanel } from "@/features/ruler-panel/RulerPanel";
 import { PlaceCard } from "./parts/PlaceCard";
 import { PortraitCard } from "./parts/PortraitCard";
+import { CulminationDawn, DayCounter, LiberationLegend } from "./parts/War";
+import { MemorialSection } from "@/features/conflicts/parts/MemorialSection";
 import { ShellTimeline } from "./parts/ShellTimeline";
 import { StepContent } from "./parts/StepContent";
 import { StepNav } from "./parts/StepNav";
@@ -92,6 +94,8 @@ export function SimulationShell({ data }: { data: ShellData }) {
     [owner],
   );
   const [placeId, setPlaceId] = useState<string | null>(null);
+  const [memorialOpen, setMemorialOpen] = useState(false);
+  const memorial = data.war?.memorial ?? null;
   const [polityId, setPolityId] = useState<string | null>(null);
   const rt = useTranslations("rulerPanel");
   const router = useRouter();
@@ -198,7 +202,7 @@ export function SimulationShell({ data }: { data: ShellData }) {
     };
   }, [owner]);
 
-  useShellAudio(step, next, settings);
+  useShellAudio(step, next, settings, memorialOpen);
 
   // A hidden legend step is left for the nearest visible one.
   useEffect(() => {
@@ -268,6 +272,8 @@ export function SimulationShell({ data }: { data: ShellData }) {
       legends={legends}
       onPlace={setPlaceId}
       onFollow={(href) => pushReturn({ href: `${pathOf(pathname)}?${stepParam}=${shown.id}`, label: `${data.title} · ${shown.title}`, target: pathOf(href) })}
+      onMemorial={memorial ? () => setMemorialOpen(true) : null}
+      victoryTitle={data.war?.victoryTitle ?? null}
       compact={!desktop}
     />
   ) : null;
@@ -319,7 +325,14 @@ export function SimulationShell({ data }: { data: ShellData }) {
           <MobileBar data={data} step={counterStep} muted={settings.muted} onMute={toggleMute} />
         ) : null}
 
-        {desktop && (counterStep.age || counterStep.portrait) ? (
+        {/* 8 Noyabr: a slow dawn over the map, never a flash (§6.6). Remounts, so it rises again on each arrival. */}
+        {counterStep.war?.culmination ? <CulminationDawn key={counterStep.id} /> : null}
+
+        {desktop && counterStep.war ? (
+          <div className="absolute left-7 top-7 z-10">
+            <DayCounter war={counterStep.war} />
+          </div>
+        ) : desktop && (counterStep.age || counterStep.portrait) ? (
           <div className="absolute left-7 top-7 z-10">
             <PortraitCard step={counterStep} crossfadeMs={reduced ? 0 : 500} />
           </div>
@@ -367,16 +380,26 @@ export function SimulationShell({ data }: { data: ShellData }) {
           </div>
         ) : null}
 
-        <div className={cx("pointer-events-none absolute left-7 z-10 flex items-end gap-4", desktop ? "bottom-12" : "hidden")}>
-          <Compass size={56} title={t("compass")} className="text-map-ink" />
-          <span className="rounded-full bg-map-parchment-center/80 px-3 py-1 text-12 text-map-ink" data-testid="map-note">
-            {t("mapNote")}
-          </span>
-        </div>
+        {step.war ? (
+          // War days: what the dots mean, and that the map is schematic (§6.6).
+          <div className={cx("pointer-events-none absolute left-7 z-10 flex max-w-[min(560px,calc(100%-520px))] flex-col items-start gap-2", desktop ? "bottom-10" : "hidden")}>
+            <LiberationLegend />
+            <span className="rounded-panel bg-surface/80 px-3 py-1.5 text-12 text-fg-secondary backdrop-blur-sm" data-testid="map-note">
+              {t("war.mapNote")}
+            </span>
+          </div>
+        ) : (
+          <div className={cx("pointer-events-none absolute left-7 z-10 flex items-end gap-4", desktop ? "bottom-12" : "hidden")}>
+            <Compass size={56} title={t("compass")} className="text-map-ink" />
+            <span className="rounded-full bg-map-parchment-center/80 px-3 py-1 text-12 text-map-ink" data-testid="map-note">
+              {t("mapNote")}
+            </span>
+          </div>
+        )}
 
         {desktop ? (
           panelOpen ? (
-            <Panel edge position="absolute" className="bottom-6 right-6 top-6 z-10 flex w-[420px] flex-col" data-testid="story-panel">
+            <Panel edge={data.kind === "conflict" ? "flag" : true} position="absolute" className="bottom-6 right-6 top-6 z-10 flex w-[420px] flex-col" data-testid="story-panel">
               <div className="min-h-0 flex-1 overflow-y-auto px-7 pb-6 pt-8">
                 {content}
               </div>
@@ -395,7 +418,14 @@ export function SimulationShell({ data }: { data: ShellData }) {
       </div>
 
       {desktop ? (
-        <ShellTimeline steps={visible} current={index} onSelect={go} label={t(`timelineOf.${data.kind}`)} {...(data.dynasty ? { dynasty: data.dynasty } : {})} />
+        <ShellTimeline
+          steps={visible}
+          current={index}
+          onSelect={go}
+          label={t(`timelineOf.${data.kind}`)}
+          flag={data.kind === "conflict"}
+          {...(data.dynasty ? { dynasty: data.dynasty } : {})}
+        />
       ) : (
         <BottomSheet
           snap={sheet}
@@ -414,6 +444,8 @@ export function SimulationShell({ data }: { data: ShellData }) {
           {content}
         </BottomSheet>
       )}
+
+      {memorialOpen && memorial ? <MemorialSection memorial={memorial} onClose={() => setMemorialOpen(false)} /> : null}
     </div>
   );
 }
@@ -432,7 +464,12 @@ function MobileBar({ data, step, muted, onMute }: { data: ShellData; step: Shell
         <ArrowLeft size={18} aria-hidden />
       </Link>
       <span className="rounded-full bg-surface/80 px-4 py-2 text-15 text-fg backdrop-blur-sm" data-testid="mobile-year">
-        <span className="font-heading text-19 font-semibold text-accent">{step.year}</span>
+        {step.war ? (
+          // War days: the day of the war, not the year (all are 2020).
+          <span className="font-heading text-19 font-semibold text-accent">{step.war.dayNumber ? step.war.counter.value : `${step.war.counter.value} ${step.war.counter.date}`}</span>
+        ) : (
+          <span className="font-heading text-19 font-semibold text-accent">{step.year}</span>
+        )}
         {step.age ? (
           <span className="text-fg-secondary">
             {" "}

@@ -95,7 +95,8 @@ export function audioSources(base: string, file: string): string[] {
  * Music themes chosen by a period theme (data/themes: musicThemeId). `klassik`
  * is the shared mood → instrument map above (null lets the engine use it);
  * `zefer-2020` is the original soundtrack of the 44-day war: march for
- * operations, anthem for liberation, lament for memorial days.
+ * operations, anthem for liberation, lament for memorial days; the triumph
+ * layer only on the culmination (CULMINATION_SOUND).
  */
 export const MUSIC_THEMES: Record<string, Partial<Record<Mood, MoodSound>> | null> = {
   klassik: null,
@@ -104,9 +105,14 @@ export const MUSIC_THEMES: Record<string, Partial<Record<Mood, MoodSound>> | nul
     hardship: { music: ["march"], ambience: [] },
     death: { music: ["lament"], ambience: [] },
     defeat: { music: ["lament"], ambience: [] },
-    victory: { music: ["anthem", "triumph"], ambience: ["crowd"] },
+    victory: { music: ["anthem"], ambience: [] },
   },
 };
+
+/** The culmination of the war (§6.6, 8 Noyabr): the anthem with the triumph layer, the only day it plays. */
+export const CULMINATION_SOUND: MoodSound = { music: ["anthem", "triumph"], ambience: ["crowd"] };
+/** While the memorial is open the music softens to the lament (§6.6). */
+export const MEMORIAL_SOUND: MoodSound = { music: ["lament"], ambience: [] };
 
 /** Sound for a mood under a music theme; undefined falls back to MOOD_SOUND. */
 export function musicThemeSound(themeId: string | undefined, mood: Mood): MoodSound | undefined {

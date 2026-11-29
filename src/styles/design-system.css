@@ -33,6 +33,8 @@
   --color-map-parchment-edge: var(--map-parchment-edge);
   --color-map-water: var(--map-water);
   --color-map-ink: var(--map-ink);
+  --color-map-occupied: var(--map-occupied);
+  --color-map-occupied-edge: var(--map-occupied-edge);
   --color-flag-blue: var(--flag-blue);
   --color-flag-red: var(--flag-red);
   --color-flag-green: var(--flag-green);

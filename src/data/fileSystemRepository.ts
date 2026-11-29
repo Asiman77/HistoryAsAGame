@@ -34,7 +34,7 @@ import {
   WarDaysFile,
   WorldEventsFile,
 } from "@/domain/schema";
-import { buildRegistry, type Registry } from "@/domain/registry";
+import { buildRegistry, entityPath, type Registry } from "@/domain/registry";
 import { resolveThemes, type ThemeMap } from "@/lib/theme";
 import { buildHistoryIndex, type IndexedEvent } from "@/lib/historyIndex";
 import type { HistoryRepository, PersonFilter } from "./repository";
@@ -369,7 +369,7 @@ export class FileSystemRepository implements HistoryRepository {
         simulations: [...personSims, ...stateSims, ...conflictSims],
         others: [
           ...places.map((pl) => ({ type: "place" as const, id: pl.id, title: pl.names.historical, url: `/places/${pl.id}/` })),
-          ...battles.map((b) => ({ type: "battle" as const, id: b.id, title: b.name, url: `/conflicts/${b.conflictId}/?step=${b.stepId}` })),
+          ...battles.map((b) => ({ type: "battle" as const, id: b.id, title: b.name, url: entityPath("conflict", b.conflictId, b.stepId)! })),
         ],
         planned,
       });
