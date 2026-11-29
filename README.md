@@ -235,8 +235,10 @@ keçidlər ani olur. Real GPU-da (Intel Iris Xe) marşrut animasiyası 60 fps g�
 | `/az/doyusler/<id>/` | "Şanlı Zəfər tariximiz": müharibənin giriş ekranı (`VictoryIntro`) |
 | `/az/doyusler/<id>/gun/`, `…/final/` | Müharibənin gün görünüşü `SimulationShell`-də (`?day=2020-10-20`) və sonu (irs, xatirə günləri, quiz) |
 | `/az/dovletler/<id>/`, `…/final/` | Dövlət simulyasiyası `SimulationShell`-də və sonu |
-| `/az/mekanlar/<id>/`, `/az/muqayise/`, `/az/muellim/` | Yeni dizaynın skeletləri: ekran öz mərhələsində qurulur, o vaxta qədər köhnə səhifəyə keçid verir |
-| `/az/conflicts/<id>/`, `/az/states/<id>/` | Köhnə ünvanlar: girişə (və ya `?step=` ilə günə, `?day=` kimi) və dövlət simulyasiyasına yönləndirir |
+| `/az/mekanlar/<id>/` | Məkan səhifəsi: şəhər silueti, adlar, saylar və bütün kateqoriyaların hadisələri bir şaquli zaman xəttində |
+| `/az/muqayise/` | Müqayisə (`?a=person:uzun-hasan&b=person:shah-ismayil`): iki marşrut bir xəritədə, kəsişmələr, paralel zaman xətləri |
+| `/az/muellim/` | Müəllim paneli skeleti (mərhələ 13) |
+| `/az/conflicts/<id>/`, `/az/states/<id>/`, `/az/places/<id>/`, `/az/compare/` | Köhnə ünvanlar: müharibənin girişinə (və ya `?step=` ilə günə, `?day=` kimi), dövlət simulyasiyasına, məkan səhifəsinə və müqayisəyə (`?a=&b=` saxlanır) yönləndirir |
 | `/az/persons/<id>/`, `/az/person/<id>/` | Köhnə ünvanlar, `?step=` saxlanmaqla `/az/sexsiyyetler/<id>/`-ə yönləndirir |
 
 Bütün kateqoriyalar eyni mühərriki işlədir: `src/features/engine/SimulationEngine.tsx`.
@@ -388,31 +390,38 @@ Yalnız gün dəqiqliyi olan mərhələlər götürülür. Belə mərhələ yoxd
 Xüsusi günlərin (27 Sentyabr Anım Günü, 8 Noyabr Zəfər Günü) öz dizaynı var. Onlar `data/commemorations.json`-dadır və mənbə ilə gəlir.
 Önizləmə üçün `/az/?today=09-27` linkindən istifadə etmək olar (müəllimlər və testlər üçün).
 
-## Məkan səhifələri (`/places/<id>/`)
+## Məkan səhifələri (`/mekanlar/<id>/`)
 
-Hər məkan üçün səhifə `data/places.json`-dan avtomatik yaranır. Səhifə ortaq hadisə indeksindən (`getHistoryIndex()`, `src/lib/historyIndex.ts`)
-həmin məkanda baş verən bütün mərhələləri (şəxsiyyət, döyüş, dövlət) xronoloji sıra ilə göstərir. Hər mərhələdən simulyasiyaya dərin keçid var.
+Hər məkan üçün səhifə `data/places.json`-dan avtomatik yaranır (`src/features/places/view.ts`, build zamanı). Səhifə ortaq hadisə indeksindən (`getHistoryIndex()`, `src/lib/historyIndex.ts`)
+həmin məkanda baş verən bütün mərhələləri (şəxsiyyət, döyüş, dövlət, müharibə günü) xronoloji sıra ilə göstərir. Hər mərhələdən simulyasiyaya dərin keçid var.
+
+- **Hero:** məkanın tipinə görə ümumi siluet (şəhər, qala, ziyarətgah, liman, döyüş meydanı; real şəhərin portreti deyil), tarixi və bugünkü ad, təsvir mənbələri ilə, saylar.
+- **Paytaxtlar:** xəritələrə görə məkanın paytaxt olduğu dövlətlər də zaman xəttindədir ("Ağqoyunlunun paytaxtı"), dövlətin simulyasiyası varsa keçidlə.
+- **Əsas an** (taxta çıxma, `commemorations.json`-dakı zəfər günü) böyük kartla və "Simulyasiyaya keç" düyməsi ilə göstərilir.
 
 - **Hansı dövlətin tərkibində olub:** build zamanı ərazi snapshot-larında point-in-polygon ilə hesablanır (`src/lib/placeHistory.ts`).
   Bir snapshot ən çox 30 il "əhatə edir". Daha uzun boşluqlar "Bu dövr üçün məzmun hazırlanır" kimi göstərilir, məkan isə yalnız mövcud olduğu illərdə göstərilir.
 - **Uyğunlaşdırma:** şəxsiyyət və dövlət mərhələləri 30 km radiusla məkana bağlanır. Müharibə günləri isə yalnız ad və ya `placeId` ilə bağlanır,
   çünki cəbhə nöqtələri bir-birinə çox yaxındır.
-- **Tema:** hər mərhələ öz dövrünün rəngindədir (`.theme-scope`). Səhifənin teması ekranın ortasındakı mərhələyə uyğun dəyişir.
+- **Tema:** hər mərhələ öz dövrünün temasındadır (`data-theme`: kartın qradiyenti, nöqtə, xətt). Səhifənin teması ekranın ortasındakı mərhələyə uyğun dəyişir.
 - **Tezliklə:** `Place.upcoming` hələ simulyasiyası olmayan fəsilləri göstərir (məs. Şuşa üçün Qarabağ xanlığı).
 - Xəritədə şəhər kartında "Bu şəhərin tarixi" düyməsi var.
 
-## Müqayisə (`/compare/?a=…&b=…`)
+## Müqayisə (`/muqayise/?a=…&b=…`)
 
-İki simulyasiyanı (şəxsiyyət, dövlət və ya müharibə) bir zaman oxunda və bir xəritədə yan-yana göstərir.
+İki simulyasiyanı (şəxsiyyət, dövlət və ya müharibə) bir zaman oxunda və bir xəritədə yan-yana göstərir (`src/features/compare/`).
+Xəritə sxematik SVG-dir (simulyasiyanın fallback xəritəsinin proyeksiyası və sahil xətti): WebGL və tile tələb etmir.
 Parametrlər `type:slug` formasındadır (`?a=person:nadir-shah&b=state:afshar`); sadə slug şəxsiyyət sayılır.
 Parametr verilməyibsə, defolt cüt Uzun Həsən ilə Şah İsmayıldır.
-Seçicilər bütün simulyasiyaları build zamanı `loadCompareData` (`src/data/compare.ts`) ilə yığır, ona görə yeni simulyasiya (məs. Sultan Səlim) kodsuz əlavə olunur.
+Seçim pəncərəsi (axtarışla) bütün simulyasiyaları build zamanı `loadCompareData` (`src/data/compare.ts`) ilə yığır, ona görə yeni simulyasiya (məs. Sultan Səlim) kodsuz əlavə olunur.
 
 - **Görüş** (qızılı rəng, zolaqları birləşdirən xətt): eyni ildə eyni məkan və ya bir-birindən ≤ 25 km məsafə, ya da eyni döyüşə istinad.
   Döyüşə istinad addımın `battle` keçidindən və ya müharibə gününün özünün döyüş olmasından gəlir. Qaydalar backend-in `GET /compare`-i ilə eynidir (`src/lib/compare.ts`).
   `scripts/parity-history-queries.ts` bütün cütləri backend ilə müqayisə edir.
-- **Ortaq məkan** (qırıq xətt): eyni məkan, amma fərqli illərdə. Bu səviyyə yalnız frontend-dədir; həyatları üst-üstə düşməyən rəqiblər üçündür (Uzun Həsən və Şah İsmayıl: Təbriz).
-- Zolaqların rəngi sabitdir (birinci göy, ikinci qırmızı), çünki temanın öz rəngləri dövrə görə dəyişir. Seçim URL-ə yazılır.
+- **Ortaq məkan** (xəritədə qızılı halqa): eyni məkan, amma fərqli illərdə. Bu səviyyə yalnız frontend-dədir; həyatları üst-üstə düşməyən rəqiblər üçündür (Uzun Həsən və Şah İsmayıl: Təbriz).
+- **Əlaqə:** `data/relations.json`-dakı qohumluq və ya varislik ("baba və nəvə"), qeydi ilə.
+- **Ortaq düşmən:** hər iki tərəfin döyüşdüyü dövlət (`outcome.enemyPolityId`): Otluqbeli (1473) və Çaldıran (1514), Osmanlı dövləti.
+- Hər tərəf öz dövrünün rəngindədir (temanın `secondary` rəngi); iki tərəf eyni dövrdəndirsə, ikinci tərəf temanın ikinci rəngini alır. Seçim URL-ə yazılır.
 - Giriş nöqtələri: ana səhifə və şəxsiyyətin final ekranındakı "Başqası ilə müqayisə et" düyməsi.
 
 ## Dövr temaları və atmosfer

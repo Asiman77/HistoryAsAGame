@@ -362,7 +362,8 @@ Funksionallıq və refaktorinq ayrı commit-lərdə. `ARCHITECTURE.md` yerinə f
 | 7 | Kurikulum | ✅ 2026-11-28 |
 | 8 | Dövlət simulyasiyası | ✅ 2026-11-28 |
 | 9 | Müharibə | ✅ 2026-11-29 |
-| 10–15 | | gözləyir |
+| 10 | Məkan + müqayisə | ✅ 2026-11-29 |
+| 11–15 | | gözləyir |
 
 ### Mərhələ 1: dizayn sistemi
 
@@ -631,3 +632,38 @@ Final mətnləri dövlətə görədir ("Bu dövlətin tarixini yaxşı tanıyır
 - **Rəqəm:** paneldəki cəm "rəsmi say" deyil, rəsmi açıqlamalarda adı və ya sayı çəkilən məntəqələrin cəmidir, bu da altında yazılır.
 - Xəritənin `modern` variantı açıq rəngdə qalır; artboard-dakı tünd xəritə ayrıca stil variantı tələb edir (açıq sual).
 
+### Mərhələ 10: məkan və müqayisə
+
+**Məkan səhifəsi** (`/mekanlar/<slug>/`, artboard "Məkan səhifəsi — Təbriz", `src/features/places/`):
+- **Hero:** məkanın tipinə görə ümumi siluet (şəhər, qala, ziyarətgah, liman, döyüş meydanı), tarixi və bugünkü ad, təsvir mənbələri ilə.
+  Saylar: buradakı hadisələr və xəritələrə görə məkanın paytaxt olduğu dövlətlər. "Xəritəyə qayıt" zaman şkalasını ilk hadisənin ilində açır.
+- **Şaquli zaman xətti** (`view.ts`, build zamanı) üç mənbədən yığılır:
+  - bütün simulyasiyaların burada baş verən addımları;
+  - xəritələrdə paytaxt olduğu dövlətlər ("Ağqoyunlunun paytaxtı", ad yiyəlik halında `lib/nameCase.ts` ilə);
+  - `Place.upcoming` fəsilləri ("Simulyasiya tezliklə").
+- Hər kart öz dövrünün temasındadır (`data-theme`: qradiyent, nöqtə, xətt). Kiçik mətnlər üçün yeni `tint` rəngi var: dövrün rəngi mətn rənginə qarışdırılır.
+  Səhifənin teması ekranın ortasındakı karta keçir.
+- **Əsas an** (taxta çıxma və ya `commemorations.json`-dakı zəfər günü) böyük kartla və "Simulyasiyaya keç" düyməsi ilə göstərilir. Müharibə günü döyüşdürsə, döyüşün adı yazılır ("Döyüş · Şuşa əməliyyatı").
+- Köhnə səhifədəki "hansı dövlətin tərkibində olub" zolağı zaman xəttinin altında qalır (boşluqlarla).
+- `entityPath("place")` artıq `/mekanlar/`-dır. Köhnə `/places/<id>/` yönləndirir, köhnə `PlacePage` silindi.
+
+**Müqayisə** (`/muqayise/?a=&b=`, artboard "Müqayisə rejimi", `src/features/compare/`):
+- **Başlıq:** iki tərəfin çipləri öz dövr temalarında (portret, illər), "və", əlaqə nişanı ("Əlaqə: baba və nəvə", `data/relations.json`), yerləri dəyiş və "Şəxsiyyəti dəyiş".
+- **Seçim pəncərəsi:** hansı tərəf dəyişir, axtarış (ə/ı/ş kimi hərflərsiz də tapır), simulyasiyalar növə görə. O biri tərəfi seçmək yerləri dəyişir. Esc dəyişmədən bağlayır.
+- **Xəritə** (`CompareMap`, `mapLayout.ts`) sxematik SVG-dir: simulyasiyanın fallback xəritəsinin proyeksiyası və sahil xətti, perqament və vignette.
+  - Birinci marşrut düz, ikinci qırıq xəttlə çəkilir, hər biri öz dövrünün rəngindədir (yalnız rəngə güvənilmir).
+  - Kəsişmə yerləri qızılı halqadır. Yer adları toqquşanda başqa tərəfə keçir və ya düşür; halqanın adı yerləşmirsə, onu panel adlandırır.
+- **Kəsişmələr paneli:** görüşlər (backend `/compare` qaydaları), ortaq məkanlar, əlaqə və ortaq düşmən (`outcome.enemyPolityId`), artboard-dakı sıra ilə.
+  Hər birindən addıma keçid var. Üstündə ortaq illər və ya aradakı fasilə yazılır.
+- **Paralel zaman xətləri:** ümumi il oxu, ortaq illər zolağı, görüş xətləri. Qızılı nöqtələr görüş və ortaq məkan anlarıdır, qırmızılar ortaq düşmənlə döyüşlərdir; leqenda datadan qurulur.
+  Nöqtələr siçan üçündür, klaviatura yolu "Mərhələlər yan-yana" siyahısıdır.
+- Köhnə `/compare/` `?a=&b=`-ni saxlayaraq yönləndirir, köhnə `ComparePage` və `MiniMap` silindi. Şəxsiyyət finalındakı "… ilə müqayisə et" yeni ünvana aparır.
+
+**Qərarlar:**
+- **Xəritə SVG-dir, MapLibre deyil.** Artboard-dakı xəritə də stilizədir. SVG WebGL və tile olmadan hər maşında eyni çəkilir, oflayn işləyir və iki marşrut üçün relyef lazım deyil.
+  Xəritənin "stilizə" olduğu xəritədə yazılır.
+- **"Hər ikisinin paytaxtı" deyilmir.** Datada şəxsiyyətin hansı dövlətə hökm etdiyi yoxdur. Təbriz "ikisinin də yolu buradan keçib" kimi, hər tərəfin illəri ilə göstərilir.
+- **Rənglər:** hər tərəf temasının `secondary` rəngini alır (Ağqoyunlu göy, Səfəvi qırmızı: artboard-dakı kimi). Eyni dövrdən iki tərəf olanda ikinci tərəf temanın ikinci rəngini alır.
+  Tünd fondakı işarələr üçün rəng açılır (WCAG 4.5:1).
+- **Səhifə sayt layout-undadır** (header və footer ilə). Artboard-da sayt header-i görünmür, amma bu ekran simulyasiya deyil.
+- İl sütununda təxmini tarixlər `~1501` kimi yazılır (finallarla eyni). Taxta çıxmanın ayı mübahisəlidir, ili deyil, amma datada dəqiqlik bütün tarixə aiddir.
