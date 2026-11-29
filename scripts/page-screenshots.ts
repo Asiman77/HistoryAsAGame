@@ -51,7 +51,7 @@ async function main() {
       await page.goto(`http://127.0.0.1:${port}${p}`, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(800);
-      const name = p.replace(/^\/|\/$/g, "").replace(/[/?=&]+/g, "_") || "root";
+      const name = p.replace(/^\/|\/$/g, "").replace(/[/?=&:]+/g, "_") || "root";
       const file = path.join(outDir, `${name}@${profile.name}.png`);
       await page.screenshot({ path: file, fullPage: true });
       console.log(file);
