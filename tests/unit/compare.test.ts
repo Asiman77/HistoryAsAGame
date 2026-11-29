@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FileSystemRepository } from "@/data/fileSystemRepository";
 import { loadCompareData } from "@/data/compare";
-import { resolvePair } from "@/features/compare/ComparePageClient";
-import { axisRange, compareLanes, meetings, overlap, parseOwner, sharedPlaces, type Lane, type LaneEvent } from "@/lib/compare";
-import { getMessages } from "@/lib/i18n";
+import { pairView, pick, resolvePair, yearSpan } from "@/features/compare/model";
+import { axisRange, commonEnemies, compareLanes, meetings, overlap, parseOwner, relationBetween, sharedPlaces, type Lane, type LaneEvent } from "@/lib/compare";
 
 const ev = (stepId: string, year: number, placeId: string | null, lat: number, lng: number, battles: string[] = []): LaneEvent => ({
   key: `person:x:${stepId}`,
@@ -90,7 +89,6 @@ describe("shared places and axis", () => {
 
 describe("compare page data", async () => {
   const data = await loadCompareData(new FileSystemRepository());
-  const m = getMessages("az");
   const owner = (key: string) => data.owners.find((o) => `${o.type}:${o.id}` === key)!;
 
   it("offers every simulation with steps, persons, states and wars alike", () => {
@@ -119,15 +117,66 @@ describe("compare page data", async () => {
   });
 
   it("reads the pair from the URL and falls back with a notice", () => {
-    expect(resolvePair(data.owners, null, null, m)).toMatchObject({ a: { id: "uzun-hasan" }, b: { id: "shah-ismayil" }, notice: null });
-    expect(resolvePair(data.owners, "nadir-shah", "state:afshar", m)).toMatchObject({ a: { id: "nadir-shah" }, b: { id: "afshar" } });
+    expect(resolvePair(data.owners, null, null)).toMatchObject({ a: { id: "uzun-hasan" }, b: { id: "shah-ismayil" }, notices: [] });
+    expect(resolvePair(data.owners, "nadir-shah", "state:afshar")).toMatchObject({ a: { id: "nadir-shah" }, b: { id: "afshar" } });
     // Only a: the default rival.
-    expect(resolvePair(data.owners, "person:shah-ismayil", null, m)).toMatchObject({ a: { id: "shah-ismayil" }, b: { id: "uzun-hasan" } });
-    const unknown = resolvePair(data.owners, "person:nobody", null, m);
+    expect(resolvePair(data.owners, "person:shah-ismayil", null)).toMatchObject({ a: { id: "shah-ismayil" }, b: { id: "uzun-hasan" } });
+    const unknown = resolvePair(data.owners, "person:nobody", null);
     expect(unknown.a.id).toBe("uzun-hasan");
-    expect(unknown.notice).toContain("person:nobody");
-    const same = resolvePair(data.owners, "person:nadir-shah", "person:nadir-shah", m);
+    expect(unknown.notices).toEqual([{ kind: "unknown", value: "person:nobody" }]);
+    const same = resolvePair(data.owners, "person:nadir-shah", "person:nadir-shah");
     expect(same.b.id).not.toBe("nadir-shah");
-    expect(same.notice).toBe(m.compare.same);
+    expect(same.notices).toEqual([{ kind: "same" }]);
+  });
+
+  it("picking the other side's owner swaps the two", () => {
+    const pair = { a: owner("person:uzun-hasan"), b: owner("person:shah-ismayil") };
+    expect(pick(pair, "a", owner("person:shah-ismayil"))).toEqual({ a: pair.b, b: pair.a });
+    expect(pick(pair, "b", owner("person:nadir-shah"))).toEqual({ a: pair.a, b: owner("person:nadir-shah") });
+  });
+
+  it("each owner wears its period: colour, theme and years from data", () => {
+    expect(owner("person:uzun-hasan")).toMatchObject({ themeId: "turkman-tebriz", color: { map: "#2A4A8C" } });
+    expect(owner("person:shah-ismayil")).toMatchObject({ themeId: "sefevi", years: "1487 — 1524", color: { map: "#9E2A2B" } });
+    expect(owner("state:afshar").years).toBe("1736–1796");
+    // Steps carry the polity their battle was fought against.
+    expect(owner("person:shah-ismayil").events.find((e) => e.stepId === "ismayil-chaldiran")!.enemy).toBe("ottoman");
+  });
+});
+
+describe("intersections of the default pair (artboard: Təbriz, family, the Ottomans)", async () => {
+  const data = await loadCompareData(new FileSystemRepository());
+  const owner = (key: string) => data.owners.find((o) => `${o.type}:${o.id}` === key)!;
+  const a = owner("person:uzun-hasan");
+  const b = owner("person:shah-ismayil");
+
+  it("lists the shared place, the relation and the common enemy in that order", () => {
+    const view = pairView(a, b, data.relations);
+    expect(view.intersections.map((i) => i.id)).toEqual(["place:tebriz", "relation:grandparent", "enemy:ottoman"]);
+    expect(view.gap).toBe(9);
+    const enemy = view.intersections[2]!;
+    expect(enemy.kind === "enemy" && enemy.enemy.b.map((e) => e.stepId)).toEqual(["ismayil-chaldiran"]);
+    expect(enemy.kind === "enemy" && enemy.enemy.a.map((e) => e.date.year)).toEqual([1473, 1473]);
+    // Marks on the timelines: Təbriz steps gold, battles against the Ottomans red.
+    expect(view.marks.b["ismayil-coronation"]).toBe("place");
+    expect(view.marks.b["ismayil-chaldiran"]).toBe("enemy");
+    expect(data.polities.ottoman!.az).toBe("Osmanlı dövləti");
+  });
+
+  it("finds the relation whichever way it is written, only between persons", () => {
+    expect(relationBetween(data.relations, b, a)?.type).toBe("grandparent");
+    expect(relationBetween(data.relations, a, owner("state:afshar"))).toBeNull();
+    expect(commonEnemies(a, owner("conflict:karabakh-war-2020"))).toEqual([]);
+  });
+
+  it("two lanes of one period keep apart: the second takes its other colour", () => {
+    const view = pairView(owner("person:nadir-shah"), owner("state:afshar"), data.relations);
+    expect(view.colors.a.map).not.toBe(view.colors.b.map);
+    expect(view.intersections.filter((i) => i.kind === "meeting").length).toBeGreaterThan(5);
+  });
+
+  it("writes the years of the visits as a span", () => {
+    expect(yearSpan([1469, 1478, 1472])).toBe("1469–1478");
+    expect(yearSpan([1501])).toBe("1501");
   });
 });

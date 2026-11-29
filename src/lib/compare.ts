@@ -30,6 +30,10 @@ export interface LaneEvent {
   href: string;
   /** Battles the step refers to (by link, or because the war day is the battle), sorted. */
   battles: string[];
+  /** Name of the step's location as the story gives it (map labels). */
+  placeName?: LocalizedText;
+  /** Polity the step's battle was fought against (`outcome.enemyPolityId`), null when it is not a battle or the data does not say. */
+  enemy?: string | null;
 }
 
 export interface Lane {
@@ -132,6 +136,39 @@ export function sharedPlaces(a: Lane, b: Lane, met: Meeting[]): SharedPlace[] {
 export function compareLanes(a: Lane, b: Lane): Comparison {
   const met = meetings(a, b);
   return { overlap: overlap(a, b), meetings: met, sharedPlaces: sharedPlaces(a, b, met) };
+}
+
+/** A polity both lanes fought, with the battles of each side against it (frontend only, like shared places). */
+export interface CommonEnemy {
+  polityId: string;
+  a: LaneEvent[];
+  b: LaneEvent[];
+}
+
+export function commonEnemies(a: Lane, b: Lane): CommonEnemy[] {
+  const by = (lane: Lane) => {
+    const map = new Map<string, LaneEvent[]>();
+    for (const e of lane.events) if (e.enemy) map.set(e.enemy, [...(map.get(e.enemy) ?? []), e]);
+    return map;
+  };
+  const ea = by(a);
+  const eb = by(b);
+  return [...ea.keys()]
+    .filter((id) => eb.has(id))
+    .map((polityId) => ({ polityId, a: ea.get(polityId)!, b: eb.get(polityId)! }))
+    .sort((x, y) => x.a[0]!.date.year - y.a[0]!.date.year);
+}
+
+export interface RelationLink {
+  from: string;
+  to: string;
+  type: string;
+}
+
+/** The data's relation between two persons, whichever way it is written. */
+export function relationBetween<R extends RelationLink>(relations: readonly R[], a: Pick<Lane, "type" | "id">, b: Pick<Lane, "type" | "id">): R | null {
+  if (a.type !== "person" || b.type !== "person") return null;
+  return relations.find((r) => (r.from === a.id && r.to === b.id) || (r.from === b.id && r.to === a.id)) ?? null;
 }
 
 /** Shared year axis: both lanes, padded to whole decades. */

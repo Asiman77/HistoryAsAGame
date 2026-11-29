@@ -88,7 +88,7 @@ test("the compare action names the related person in the right case", async ({ p
   await page.goto(`/az/sexsiyyetler/${ismayil.id}/final/`);
   const compare = page.getByTestId("final-compare");
   await expect(compare).toContainText("Uzun Həsənlə müqayisə et");
-  await expect(compare).toHaveAttribute("href", /a=person:shah-ismayil&b=person:uzun-hasan/);
+  await expect(compare).toHaveAttribute("href", /\/az\/muqayise\/\?a=person:shah-ismayil&b=person:uzun-hasan/);
 });
 
 test("the portrait follows the age: a placeholder until the AI illustration exists, then a work of the time", async ({ page, viewport }) => {

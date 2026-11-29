@@ -633,6 +633,74 @@
     }
   },
   "pages": {
+    "compare": {
+      "title": "Müqayisə",
+      "and": "və",
+      "andWord": "və",
+      "relation": "Əlaqə: {relation}",
+      "relations": {
+        "grandparent": "baba və nəvə",
+        "parent": "valideyn və övlad",
+        "spouse": "həyat yoldaşları",
+        "sibling": "bacı-qardaş",
+        "ally": "müttəfiqlər",
+        "rival": "rəqiblər",
+        "successor": "taxt-tac varisliyi",
+        "contemporary": "müasirlər"
+      },
+      "relationHeads": {
+        "family": "Ailə",
+        "ally": "İttifaq",
+        "rival": "Rəqabət",
+        "successor": "Varislik",
+        "contemporary": "Müasirlik"
+      },
+      "change": "Seçimi dəyiş",
+      "changePerson": "Şəxsiyyəti dəyiş",
+      "swap": "Yerlərini dəyiş",
+      "intersections": "Kəsişmələr",
+      "overlap": "Ortaq illər: {from}–{to}",
+      "noOverlap": "Zaman aralıqları üst-üstə düşmür: aralarında {gap} il var.",
+      "none": "Bu ikisinin yolları nə zamanda, nə məkanda kəsişmir.",
+      "meetingPlace": "{year}: ikisi də burada idi",
+      "meetingNear": "{year}: bir-birindən {km} km aralı idilər",
+      "meetingBattle": "eyni döyüş: {battle}",
+      "sameBattle": "ikisi də bu döyüşdə",
+      "place": "ikisinin də yolu buradan keçib: {a} {aYears}, {b} {bYears}.",
+      "enemy": "ikisi də bu dövlətlə döyüşüb:",
+      "legend": {
+        "place": "{name} anları",
+        "places": "Görüş və ortaq məkan anları",
+        "enemy": "{name} ilə döyüş",
+        "enemies": "Ortaq düşmənlə döyüşlər"
+      },
+      "mapTitle": "{a} və {b}: marşrutlar və kəsişmə nöqtələri (stilizə xəritə)",
+      "mapNote": "Stilizə xəritə: yalnız datadakı marşrutlar",
+      "ringPlace": "ikisinin də yolunda",
+      "ringMeeting": "{year}: ikisi də burada",
+      "axis": "Ortaq zaman oxu",
+      "steps": "Mərhələlər yan-yana",
+      "stepsCount": "{n} mərhələ",
+      "unknown": "Linkdəki \"{value}\" tapılmadı, onun yerinə defolt seçim göstərilir.",
+      "same": "Eyni simulyasiyanı özü ilə müqayisə etmək olmaz: ikinci tərəf dəyişdirildi.",
+      "picker": {
+        "title": "Kimi müqayisə edək?",
+        "side": "Hansı tərəfi dəyişirsən?",
+        "sideA": "Birinci: {name}",
+        "sideB": "İkinci: {name}",
+        "search": "Axtar",
+        "searchPlaceholder": "Ad yaz…",
+        "types": {
+          "person": "Şəxsiyyətlər",
+          "state": "Dövlətlər",
+          "conflict": "Müharibələr"
+        },
+        "current": "seçilib",
+        "other": "o biri tərəfdədir, seçsən yerlərini dəyişər",
+        "empty": "Belə ad tapılmadı.",
+        "close": "Bağla"
+      }
+    },
     "place": {
       "backToMap": "Xəritəyə qayıt",
       "eyebrow": "Məkan · {type}",
@@ -748,9 +816,6 @@
     },
     "timeline": {
       "title": "Zaman şkalası"
-    },
-    "compare": {
-      "title": "Müqayisə"
     },
     "passport": {
       "eyebrow": "Ziyarət etdiyin şəhərlər",

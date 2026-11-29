@@ -13,8 +13,7 @@ export const ROUTES = {
   conflicts: "/doyusler/",
   states: "/dovletler/",
   places: "/mekanlar/",
-  /** Phase 10 moves it to /muqayise/. */
-  compare: "/compare/",
+  compare: "/muqayise/",
   passport: "/pasport/",
   teacher: "/muellim/",
 } as const;

@@ -166,7 +166,7 @@ export function personFinal(
     route: routeOf(journey, locale),
     deck,
     stamps: stamps.map((s) => ({ id: s.id, name: s.name })),
-    // The compare screen is rebuilt in phase 10; until then the current one serves it.
-    compare: other ? { href: `/compare/?a=person:${person.id}&b=person:${other.id}`, name: tr(other.name) } : null,
+    // The compare screen opens on this person and the one the data relates them to.
+    compare: other ? { href: `/muqayise/?a=person:${person.id}&b=person:${other.id}`, name: tr(other.name) } : null,
   };
 }
