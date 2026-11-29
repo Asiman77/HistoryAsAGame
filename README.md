@@ -232,9 +232,11 @@ keçidlər ani olur. Real GPU-da (Intel Iris Xe) marşrut animasiyası 60 fps g�
 | `/az/sexsiyyetler/<id>/final/` | Final: bütün həyat marşrutu, datadan hesablanan rəqəmlər, 4 növ quiz (çoxseçimli, fakt/rəvayət, xronoloji sıra, xəritədə tap), yeni pasport möhürləri |
 | `/az/pasport/` | Tarix pasportu: simulyasiyalarda keçilən şəhərlərin möhürləri (yalnız bu cihazda, `tarix:passport`) |
 | `/az/zaman/` | Zaman şkalası (`?year=`, `?layers=`): ilin siyasi xəritəsi, hökmdar paneli, çəkili dövr oxu, dövlətlər, hadisələr və şəxsiyyətlər cərgələri. Köhnə `/az/timeline/` bura yönləndirir |
-| `/az/doyusler/<id>/`, `…/gun/`, `/az/dovletler/<id>/`, `/az/mekanlar/<id>/`, `/az/muqayise/`, `/az/muellim/` | Yeni dizaynın skeletləri: ekran öz mərhələsində qurulur, o vaxta qədər köhnə səhifəyə keçid verir |
-| `/az/conflicts/<id>/` | "Şanlı Zəfər tariximiz": 44 günlük Vətən müharibəsi (köhnə UI) |
-| `/az/states/<id>/` | Dövlət simulyasiyası, ilk olaraq Əfşarlar (köhnə UI) |
+| `/az/doyusler/<id>/` | "Şanlı Zəfər tariximiz": müharibənin giriş ekranı (`VictoryIntro`) |
+| `/az/doyusler/<id>/gun/`, `…/final/` | Müharibənin gün görünüşü `SimulationShell`-də (`?day=2020-10-20`) və sonu (irs, xatirə günləri, quiz) |
+| `/az/dovletler/<id>/`, `…/final/` | Dövlət simulyasiyası `SimulationShell`-də və sonu |
+| `/az/mekanlar/<id>/`, `/az/muqayise/`, `/az/muellim/` | Yeni dizaynın skeletləri: ekran öz mərhələsində qurulur, o vaxta qədər köhnə səhifəyə keçid verir |
+| `/az/conflicts/<id>/`, `/az/states/<id>/` | Köhnə ünvanlar: girişə (və ya `?step=` ilə günə, `?day=` kimi) və dövlət simulyasiyasına yönləndirir |
 | `/az/persons/<id>/`, `/az/person/<id>/` | Köhnə ünvanlar, `?step=` saxlanmaqla `/az/sexsiyyetler/<id>/`-ə yönləndirir |
 
 Bütün kateqoriyalar eyni mühərriki işlədir: `src/features/engine/SimulationEngine.tsx`.
@@ -242,7 +244,7 @@ Mühərrik xəritəni, timeline-ı, mood və səsi, start ekranını, proqresi, 
 Step-in nə olduğunu (həyat hadisəsi, müharibə günü, dövlət mərhələsi) kateqoriya adapteri təyin edir:
 HUD sayğacları (`counters`), step paneli (`renderStep`) və final paneli (`renderFinal`).
 Hər step `EngineStep` sahələrinə malikdir (`src/features/engine/types.ts`): `id`, `year`, `title`, `mood`, `location`, `zoom`,
-`route`, `snapshotId`, `battle`, `related`. Şəxsiyyətlər artıq yeni `SimulationShell`-dədir (`src/features/simulation-shell/`), köhnə mühərrik dövlət və müharibə üçün qalır.
+`route`, `snapshotId`, `battle`, `related`. Şəxsiyyətlər, dövlətlər və müharibə artıq yeni `SimulationShell`-dədir (`src/features/simulation-shell/`); köhnə mühərrik heç bir səhifədə işlənmir və mərhələ 14-də silinir.
 
 ### Çarpaz keçidlər (`EntityRef`)
 
@@ -264,25 +266,31 @@ Tətbiq daxilində keçidlə gələndə səs artıq açıq olduğundan start ekr
 
 ## "Şanlı Zəfər tariximiz": 44 günlük Vətən müharibəsi
 
-`/az/conflicts/karabakh-war-2020/`: 27 sentyabr – 10 noyabr 2020 günlər üzrə, sonra Ağdam, Kəlbəcər və Laçının qaytarılması (epiloq).
+`/az/doyusler/karabakh-war-2020/` (giriş), `…/gun/?day=2020-10-20` (gün görünüşü), `…/final/` (son). Köhnə `/az/conflicts/karabakh-war-2020/` girişə, `?step=` ilə isə həmin günə yönləndirir.
+27 sentyabr – 10 noyabr 2020 günlər üzrə, sonra Ağdam, Kəlbəcər və Laçının qaytarılması (epiloq).
 
 - **Mənbələr:** hadisələr AZƏRTAC-ın gündəlik "Vətən müharibəsinin xronikası" seriyasına, Prezidentin müraciətlərinə (Report.az-da tam mətn)
   və Müdafiə Nazirliyinin açıqlamalarına əsaslanır. Hər günün mənbəsi panelda göstərilir.
 - **`WarDay`:** `{ id, order, date, dayNumber?, kind: operation | liberation | memorial | statement | epilogue, title, summary, mood, location, zoom?,
   liberated[], extraLiberated?, commanders[], fallenHeroes[], officialStatement?, related[], sources[], quiz? }`.
-- **Xəritə:** dövlətlər beynəlxalq səviyyədə tanınmış sərhədlərlə (Natural Earth). Rəsmi açıqlamalarda adı çəkilən hər yaşayış məntəqəsi azad olunduğu günə
-  qədər boz, sonra bayraq rənglərində göstərilir; həmin günün məntəqələri "dalğa" animasiyası və adları ilə vurğulanır. **Cəbhə xətti çəkilmir**,
-  çünki etibarlı açıq data yoxdur. Koordinatlar OpenStreetMap-dəndir (ODbL); 250 məntəqədən etibarlı koordinatı tapılmayan 28-i yalnız siyahıda göstərilir.
-- **Sayğaclar:** "Müharibənin N-ci günü" və rəsmi açıqlamalarda adı çəkilən (və ya sayı verilən) azad olunmuş yaşayış məntəqələrinin cəmi.
-- **Xatirə günləri:** Tərtər, Gəncə və Bərdə üçün sakit ton, qərənfil motivi, şam işığı, səs effekti yoxdur, musiqi balaban ağısına keçir.
-- **Şuşa (8 noyabr):** ayrıca təntənəli səhnə: dalğalanan bayraq, qələbə fanfarı və "triumph" musiqi qatı.
-- **Giriş:** qaranlıq fonda bayrağın zolaqları açılır, aypara və səkkizguşəli ulduz görünür, sonra "27 sentyabr 2020" tarixi.
+- **Xəritə (`liberation` şablonu):** dövlətlər beynəlxalq səviyyədə tanınmış sərhədlərlə (Natural Earth). Rəsmi açıqlamalarda adı çəkilən hər yaşayış məntəqəsi
+  azad olunduğu günə qədər boz ("Hələ işğal altında"), sonra bayrağın yaşılı və mavi halqa ilə göstərilir. Həmin günün məntəqələri günün yerindən başlayaraq
+  dalğa kimi bir-bir yaşıllaşır, halqası genişlənir, adları çıxır. **Cəbhə xətti çəkilmir**, çünki etibarlı açıq data yoxdur; xəritə "stilizə, sxematik" kimi işarələnir.
+  Koordinatlar OpenStreetMap-dəndir (ODbL); 250 məntəqədən etibarlı koordinatı tapılmayan 28-i yalnız siyahıda göstərilir.
+- **Gün sayğacı:** "Müharibənin 24-cü günü" (sıra şəkilçisi Azərbaycan dilinin ahəng qanunu ilə), müharibədən sonrakı günlərdə növ və tarix.
+  Paneldə rəsmi açıqlamalarda adı çəkilən (və ya sayı verilən) azad olunmuş yaşayış məntəqələrinin cəmi.
+- **Xatirə günləri:** Tərtər, Gəncə və Bərdə üçün sakit ton, qərənfil motivi, səs effekti yoxdur, musiqi balaban ağısına keçir.
+- **Kulminasiya (8 noyabr):** datadan gəlir: `commemorations.json`-da müharibənin "Zəfər Günü" kimi qeyd etdiyi gün. Xəritənin üstündə yavaş şəfəq (işıq partlayışı yox),
+  paneldə dalğalanan bayraq, musiqidə "triumph" qatı yalnız bu gündə.
+- **Giriş (`VictoryIntro`):** gecədən şəfəqə səma, Şuşa qayaları. Qaranlıqdan bayrağın zolaqları soldan sağa açılır, aypara və ulduz qalxır, başlıq hərf-hərf görünür (≈3 s).
+  Toxunuş, düymə və ya "Keç" animasiyanı keçir, hər ziyarətdə bir dəfə oynayır. Sonra Zəfər Günü kartı, qəhrəmanlar və əsas günlər (ilk gün, qələbə günləri, bəyanat).
 - **Qəhrəmanlar:** 9 dekabr 2020-ci il sərəncamı ilə "Vətən Müharibəsi Qəhrəmanı" adı verilən 82 hərbi qulluqçu (ad, rütbə, "ölümündən sonra").
-  Rəsmi mənbələr ölüm tarixlərini vermədiyi üçün qəhrəmanlar günlərə bağlanmır, ayrıca xatirə bölməsində göstərilir.
+  Rəsmi mənbələr ölüm tarixlərini vermədiyi üçün qəhrəmanlar günlərə bağlanmır, xatirə bölməsində (girişdən, gündən və sondan açılır) göstərilir.
+  Xatirə bölməsi yavaş açılır, Anım Gününü göstərir, açıq olanda musiqi ağıya keçir.
   Foto yoxdur: `photo` sahəsi yalnız rəsmi, icazəli şəkil üçündür, müasir real şəxslər üçün AI şəkli yaradılmır. Hazırda hörmətli siluet göstərilir.
 - **Sərkərdələr:** yalnız AZƏRTAC xronikasında adı çəkilən komandanlar, 2020-ci il vəzifələri ilə.
-- **Musiqi:** bölmənin öz orijinal musiqisi var: əməliyyat günlərində marş, azadetmə günlərində himn, Şuşada himn + "triumph", xatirə günlərində ağı
-  (`SimulationEngine`-in `soundFor` propu). `soundtrack.json` icazə statusunu saxlayır; "Vətən yaxşıdır" və "Bayatı-Şiraz" `pending`-dir və build-ə düşmür (bax `docs/AUDIO_CREDITS.md`).
+- **Musiqi:** bölmənin öz orijinal musiqisi var: əməliyyat günlərində marş, azadetmə günlərində himn, kulminasiyada himn + "triumph", xatirə günlərində ağı
+  (`zefer-2020` musiqi teması, `useShellAudio`). `soundtrack.json` icazə statusunu saxlayır; "Vətən yaxşıdır" və "Bayatı-Şiraz" `pending`-dir və build-ə düşmür (bax `docs/AUDIO_CREDITS.md`).
 - **Döyüşlər:** `battles/shusha-2020.json` (Şuşa əməliyyatı) registry-də müharibənin 8 noyabr gününə aparan link kimi qeyd olunur.
 
 ## Yaşa görə portretlər

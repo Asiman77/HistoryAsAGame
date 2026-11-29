@@ -361,7 +361,8 @@ Funksionallıq və refaktorinq ayrı commit-lərdə. `ARCHITECTURE.md` yerinə f
 | B2 | Backend: kurikulum | ✅ 2026-11-27, [ARCHITECTURE §24](ARCHITECTURE.md) |
 | 7 | Kurikulum | ✅ 2026-11-28 |
 | 8 | Dövlət simulyasiyası | ✅ 2026-11-28 |
-| 9–15 | | gözləyir |
+| 9 | Müharibə | ✅ 2026-11-29 |
+| 10–15 | | gözləyir |
 
 ### Mərhələ 1: dizayn sistemi
 
@@ -580,4 +581,53 @@ Final mətnləri dövlətə görədir ("Bu dövlətin tarixini yaxşı tanıyır
 - **"Ərazi"** yalnız `keyFacts.area` olanda çıxır (§6.5: "yalnız mənbədə varsa"). Xəritə sahəsi göstərilmir.
 - **Mobil:** sülalə zolağı yoxdur (bottom sheet), faktlar və hadisələr sheet-dədir.
 - 1740 (Turan) üçün xəritə 1739 snapshot-udur, Buxara və Xivə ayrı göstərilir. Bu, xəritə datasının hüdududur.
+
+### Mərhələ 9: müharibə
+
+**Route-lar:**
+- `/doyusler/<slug>/`: `VictoryIntro` (Victory artboard).
+- `/doyusler/<slug>/gun/?day=`: gün görünüşü `SimulationShell`-də (WarDay artboard). Addım parametri `?day=`-dir (`ShellData.stepParam`).
+- `/doyusler/<slug>/final/`: **əlavə.** Route xəritəsində yox idi, köhnə mühərrikin final panelini (irs, xatirə günləri, quiz) yeni dizayna köçürür.
+- Köhnə `/conflicts/<id>/` girişə, `?step=` ilə isə `/gun/?day=`-ə yönləndirir. `entityPath("conflict")` girişdir, günü olan keçid gün görünüşüdür.
+- Köhnə `ConflictSimulation`, `Flag` və `liberationLayer` silindi. Köhnə `SimulationEngine` artıq heç bir səhifədə işlənmir (mərhələ 14-də silinir).
+
+**Giriş (`src/features/conflicts/VictoryIntro.tsx`):**
+- §6.6 ardıcıllığı: qaranlıq → zolaqlar soldan sağa → aypara qalxır → başlıq hərf-hərf (≈3 s).
+- Toxunuş, düymə və ya "Keç" keçir. Hər tab-da bir dəfə oynayır (`sessionStorage`), reduced motion-da dərhal son vəziyyət.
+- Zəfər Günü kartı, şəhid qəhrəmanlar kartı (siluetlər), əsas günlər xətti (ilk gün, `victory` mood-lu günlər, bəyanat: artboard-dakı 10 nöqtə datadan çıxır), "Günləri izlə" və ya "Davam et · 13/29".
+
+**Gün görünüşü:**
+- **Gün sayğacı:** "Müharibənin · 24-cü günü · 20 oktyabr 2020" (`ordinal`); müharibədən sonra növ və tarix. Mobil üst zolaqda il yerinə gün.
+- **`liberation` şablonu** (`src/features/map-gl/liberation.ts`, kamera çatanda 1800 ms):
+  - Məntəqə nöqtələri boz → bayraq yaşılı.
+  - Günün məntəqələri günün yerindən uzaqlığa görə ardıcıl dönür (`wave`), hər birində genişlənən halqa var, adlar (10-a qədər) çıxır.
+  - Leqenda artboard-dakı kimidir: "Azad olunub / Hələ işğal altında". Xəritə qeydi: "stilizə, sxematik", cəbhə xətti yoxdur.
+  - Kurikulum mövzusundakı müharibə günləri də həmin şablonu oynayır.
+- **Gün paneli:**
+  - Bayraq zolaqlı panel kənarı, xülasə, rəsmi açıqlamalarda indiyə qədər adı və ya sayı çəkilən məntəqələrin cəmi.
+  - Bu gün adı çəkilən məntəqələr rayonlar üzrə (koordinatsızlar kursivlə), sərkərdələr, rəsmi müraciət keçidi.
+  - "Bu gün şəhid olan qəhrəmanlarımız" bloku "Bütün qəhrəmanlar" düyməsi ilə.
+- **8 Noyabr kulminasiyası:**
+  - Kodda yazılmayıb: `commemorations.json`-da müharibəyə bağlı `victory` günüdür.
+  - Xəritənin üstündə yavaş şəfəq (3.4 s, işıq partlayışı yox), paneldə dalğalanan bayraq və "Zəfər Günü".
+  - "victory" səs effekti, himn + "triumph". "triumph" artıq yalnız bu gündədir: başqa qələbə günlərində himn çalır.
+- **Xatirə bölməsi** (`MemorialSection`):
+  - Fərmandakı 82 qəhrəman, əvvəl şəhidlər. Siluetlər: foto yalnız rəsmi və icazəli olanda, heç vaxt generasiya olunmur.
+  - Anım Günü mətni mənbələri ilə. 1.2 s sakit açılış, qərənfil, musiqi ağıya keçir. Esc bağlayır.
+- **Xatirə günləri** (Tərtər, Gəncə, Bərdə): qərənfilli qeyd, səs effekti yoxdur.
+- **Timeline:** günlər "27.09" kimi (mövzulardakı "2020" xətası düzəldi), keçilən hissə bayraq qradiyentindədir.
+
+**§6.6 qaydaları** (`tests/unit/warShell.test.ts`):
+- hər günün mənbəsi var;
+- gün addımlarında portret yoxdur, qəhrəman fotosu yalnız icazə qeydi ilə;
+- günə qəhrəman yalnız rəsmi mənbə tarix verəndə bağlanır;
+- qrafik zorakılıq yoxdur: mətnlər rəsmi xronikadandır, şəkil yoxdur.
+
+**Qərarlar:**
+- **Rayon poliqonları yoxdur.** Spesifikasiyada "rayonlar ardıcıl rəng dəyişir" deyilir, amma datada rayon sərhədləri yoxdur. Şablon yaşayış məntəqələri ilə qurulub (açıq sual).
+- **"Bu gün şəhid olan qəhrəmanlar"** datada heç bir gün üçün yoxdur: rəsmi mənbələr ölüm tarixi vermir. Blok bunu deyir və xatirə bölməsinə aparır.
+  Artboard-dakı üç foto yerinə uydurma ad qoyulmayıb.
+- **Giriş kartı** Zəfər Gününün öz xülasəsini (AZƏRTAC) göstərir, 3 sətirdən sonra kəsilir, "Bu günə keç" tam mətnə aparır.
+- **Rəqəm:** paneldəki cəm "rəsmi say" deyil, rəsmi açıqlamalarda adı və ya sayı çəkilən məntəqələrin cəmidir, bu da altında yazılır.
+- Xəritənin `modern` variantı açıq rəngdə qalır; artboard-dakı tünd xəritə ayrıca stil variantı tələb edir (açıq sual).
 
