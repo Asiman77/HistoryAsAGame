@@ -23,6 +23,8 @@
   --color-line-strong: var(--border-strong);
   --color-secondary: var(--secondary);
   --color-secondary-2: var(--secondary-2);
+  /* The period's colour light enough for small text on its dark surfaces (place timeline years and labels). */
+  --color-tint: color-mix(in oklch, var(--secondary) 45%, var(--text-primary));
   --color-claim-fact: var(--claim-fact);
   --color-claim-disputed: var(--claim-disputed);
   --color-claim-legend: var(--claim-legend);

@@ -16,7 +16,7 @@ describe("registry", () => {
     expect(entityPath("conflict", "karabakh-war-2020")).toBe("/doyusler/karabakh-war-2020/");
     expect(entityPath("conflict", "karabakh-war-2020", "2020-11-08")).toBe("/doyusler/karabakh-war-2020/gun/?day=2020-11-08");
     // Places have their own pages; rulers and battles still live inside other simulations.
-    expect(entityPath("place", "tebriz")).toBe("/places/tebriz/");
+    expect(entityPath("place", "tebriz")).toBe("/mekanlar/tebriz/");
     expect(entityPath("ruler", "x")).toBeNull();
   });
 

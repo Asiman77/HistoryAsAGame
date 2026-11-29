@@ -112,11 +112,11 @@ test("the curriculum opens the grade chosen last", async ({ page }) => {
   expect(JSON.parse((await page.evaluate(() => localStorage.getItem("tarix:prefs")))!)).toEqual({ lastGrade: 9, classCode: null });
 });
 
-test("skeleton screens name their subject from data and link to the page that serves it today", async ({ page }) => {
-  await page.goto("/az/mekanlar/tebriz/");
-  await expect(page.getByRole("heading", { level: 1, name: /Təbriz/ })).toBeVisible();
+test("skeleton screens name their subject and link to the page that serves it today", async ({ page }) => {
+  await page.goto("/az/muqayise/");
+  await expect(page.getByRole("heading", { level: 1, name: "Müqayisə" })).toBeVisible();
   await page.getByRole("link", { name: /Hazırkı versiyada aç/ }).click();
-  await expect(page).toHaveURL(/\/az\/places\/tebriz\/$/);
+  await expect(page).toHaveURL(/\/az\/compare\/$/);
   // The state simulation is no longer a skeleton; its old address redirects with the step.
   await page.goto("/az/states/afshar/?step=1739-india");
   await expect(page).toHaveURL(/\/az\/dovletler\/afshar\/\?step=1739-india$/);

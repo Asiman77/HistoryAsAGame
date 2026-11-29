@@ -17,8 +17,8 @@ export type Registry = Record<string, RegistryEntry>;
 
 export const refKey = (type: EntityType, id: string) => `${type}:${id}`;
 
-/** Simulation types that have their own pages. Persons (phase 5), states (8) and wars (9) moved to the new design (ADR-0022). */
-const ROUTES: Partial<Record<EntityType, string>> = { person: "sexsiyyetler", conflict: "doyusler", state: "dovletler", place: "places" };
+/** Types that have their own pages. Persons (phase 5), states (8), wars (9) and places (10) moved to the new design (ADR-0022). */
+const ROUTES: Partial<Record<EntityType, string>> = { person: "sexsiyyetler", conflict: "doyusler", state: "dovletler", place: "mekanlar" };
 
 /** A war opens on its intro; one of its days on the day view (/doyusler/<id>/gun/?day=). */
 export function entityPath(type: EntityType, id: string, stepId?: string): string | null {

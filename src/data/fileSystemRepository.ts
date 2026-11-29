@@ -368,7 +368,7 @@ export class FileSystemRepository implements HistoryRepository {
       return buildRegistry({
         simulations: [...personSims, ...stateSims, ...conflictSims],
         others: [
-          ...places.map((pl) => ({ type: "place" as const, id: pl.id, title: pl.names.historical, url: `/places/${pl.id}/` })),
+          ...places.map((pl) => ({ type: "place" as const, id: pl.id, title: pl.names.historical, url: entityPath("place", pl.id)! })),
           ...battles.map((b) => ({ type: "battle" as const, id: b.id, title: b.name, url: entityPath("conflict", b.conflictId, b.stepId)! })),
         ],
         planned,

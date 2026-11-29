@@ -633,6 +633,48 @@
     }
   },
   "pages": {
+    "place": {
+      "backToMap": "Xəritəyə qayıt",
+      "eyebrow": "Məkan · {type}",
+      "types": {
+        "capital": "paytaxt",
+        "city": "şəhər",
+        "fortress": "qala",
+        "shrine": "ziyarətgah",
+        "battlefield": "döyüş meydanı",
+        "port": "liman"
+      },
+      "modern": "Bu gün: {name}",
+      "sources": "Mənbələr",
+      "stats": {
+        "steps": "Hadisələr",
+        "capitals": "Paytaxt olduğu dövlətlər"
+      },
+      "timeline": "Burada baş verənlər",
+      "kinds": {
+        "person": "Şəxsiyyət",
+        "state": "Dövlət",
+        "war": "Müharibə",
+        "battle": "Döyüş",
+        "capital": "Dövlət",
+        "upcoming": "Tezliklə"
+      },
+      "capitalOf": "{name} paytaxtı",
+      "actions": {
+        "step": "Mərhələyə keç",
+        "day": "Günə keç",
+        "simulation": "Simulyasiyaya keç",
+        "state": "Dövlət simulyasiyası"
+      },
+      "soon": "Simulyasiya tezliklə",
+      "more": "Sonrakı dövrlərin hadisələri məzmun əlavə olunduqca burada avtomatik görünəcək.",
+      "empty": "Bu məkanla bağlı simulyasiya mərhələsi hələ yoxdur. Məzmun əlavə olunduqca burada avtomatik görünəcək.",
+      "membership": "Dövrlər üzrə hansı dövlətin tərkibində olub",
+      "membershipNote": "Tarixi xəritələrimizə (təxmini sərhədlər) əsasən hesablanıb; paytaxt dövrləri də bu xəritələrdəndir.",
+      "capital": "paytaxt",
+      "vassal": "asılı: {name}",
+      "gap": "Bu dövr üçün məzmun hazırlanır"
+    },
     "preparing": "Bu ekran yeni dizaynda hazırlanır.",
     "openLegacy": "Hazırkı versiyada aç",
     "curriculum": {
